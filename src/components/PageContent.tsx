@@ -2,7 +2,7 @@ import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
 import { getPayload } from '@/lib/payload'
 import { SITE_URL, SITE_NAME, SITE_LOCALE } from '@/lib/site'
-import { breadcrumbSchema, webPageSchema, jsonLdGraph } from '@/lib/seo'
+import { breadcrumbSchema, webPageSchema, jsonLdGraph, resolveOgImage } from '@/lib/seo'
 import { Container } from './Container'
 import { PageHero } from './PageHero'
 import { RichText } from './RichText'
@@ -79,32 +79,53 @@ export const getPageMetadata = async (slug: string): Promise<Metadata> => {
     // Database unreachable during build or downtime fallback
   }
 
+  const canonical = `/${slug}`
+
   if (!page) {
+    const fallbackTitle = `${slug.charAt(0).toUpperCase() + slug.slice(1)} | ${SITE_NAME}`
+    const ogImage = resolveOgImage(null, fallbackTitle)
     return {
-      title: `${slug.charAt(0).toUpperCase() + slug.slice(1)} | ${SITE_NAME}`,
-      alternates: { canonical: `/${slug}` },
+      title: fallbackTitle,
+      alternates: { canonical },
+      openGraph: {
+        type: 'website',
+        locale: SITE_LOCALE,
+        url: `${SITE_URL}${canonical}`,
+        siteName: SITE_NAME,
+        title: fallbackTitle,
+        images: [ogImage],
+      },
+      twitter: {
+        card: 'summary_large_image',
+        title: fallbackTitle,
+        images: [ogImage.url],
+      },
     }
   }
 
-  const title = page.seo?.metaTitle || page.title
-  const description = page.seo?.metaDescription || undefined
-  const canonical = `/${slug}`
+  const rawTitle = page.title === 'Über Uns' ? 'Über uns' : page.title
+  const title = page.seo?.metaTitle || rawTitle
+  const description = page.seo?.metaDescription || page.heroSubtitle || undefined
+  const ogImage = resolveOgImage(page.heroImage, title)
+
   return {
     title,
-    description,
+    ...(description ? { description } : {}),
     alternates: { canonical },
-    openGraph: description
-      ? {
-          type: 'website',
-          locale: SITE_LOCALE,
-          url: `${SITE_URL}${canonical}`,
-          siteName: SITE_NAME,
-          title,
-          description,
-        }
-      : undefined,
-    twitter: description
-      ? { card: 'summary_large_image', title, description }
-      : undefined,
+    openGraph: {
+      type: 'website',
+      locale: SITE_LOCALE,
+      url: `${SITE_URL}${canonical}`,
+      siteName: SITE_NAME,
+      title,
+      ...(description ? { description } : {}),
+      images: [ogImage],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title,
+      ...(description ? { description } : {}),
+      images: [ogImage.url],
+    },
   }
 }

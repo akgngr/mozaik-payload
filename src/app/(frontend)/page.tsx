@@ -10,7 +10,7 @@ import { MosaicPattern } from '@/components/MosaicPattern'
 import { Animated } from '@/components/Animated'
 import { HomeEventsSection } from '@/components/HomeEventsSection'
 import { FaqAccordion, type FaqItem } from '@/components/FaqAccordion'
-import { jsonLdGraph, faqSchema, organizationSchema, websiteSchema } from '@/lib/seo'
+import { jsonLdGraph, faqSchema, organizationSchema, websiteSchema, resolveOgImage } from '@/lib/seo'
 import { SITE_URL, SITE_NAME, SITE_DESCRIPTION, SITE_LOCALE } from '@/lib/site'
 import {
   ArrowRightIcon,
@@ -29,17 +29,23 @@ export const dynamic = 'force-dynamic'
 export async function generateMetadata(): Promise<Metadata> {
   let heroTitle = SITE_NAME
   let description = SITE_DESCRIPTION
+  let heroImage: unknown = null
 
   try {
     const payload = await getPayload()
-    const home = await payload.findGlobal({ slug: 'homepage' })
+    const [home, settings] = await Promise.all([
+      payload.findGlobal({ slug: 'homepage' }),
+      payload.findGlobal({ slug: 'site-settings' }),
+    ])
     if (home?.heroTitle) heroTitle = home.heroTitle
     if (home?.heroSubtitle) description = home.heroSubtitle
+    heroImage = home?.heroImages?.[0]?.image ?? settings?.defaultSeoImage ?? null
   } catch {
     // Build time or database unreachable fallback
   }
 
   const title = `${heroTitle} | Bildung & Integration`
+  const ogImage = resolveOgImage(heroImage, title)
 
   return {
     title,
@@ -52,13 +58,13 @@ export async function generateMetadata(): Promise<Metadata> {
       siteName: SITE_NAME,
       title,
       description,
-      images: [{ url: `${SITE_URL}/mosaik-logo.png`, width: 1024, height: 353, alt: title }],
+      images: [ogImage],
     },
     twitter: {
       card: 'summary_large_image',
       title,
       description,
-      images: [`${SITE_URL}/mosaik-logo.png`],
+      images: [ogImage.url],
     },
   }
 }

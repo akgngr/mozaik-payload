@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { getPayload } from '@/lib/payload'
 import { SITE_URL, SITE_NAME, SITE_LOCALE } from '@/lib/site'
-import { projectArticleSchema, breadcrumbSchema, jsonLdGraph } from '@/lib/seo'
+import { projectArticleSchema, breadcrumbSchema, jsonLdGraph, resolveOgImage } from '@/lib/seo'
 import { Container } from '@/components/Container'
 import { PageHero } from '@/components/PageHero'
 import { RichText } from '@/components/RichText'
@@ -32,23 +32,32 @@ export async function generateMetadata({ params }: Args): Promise<Metadata> {
   const title = project.title
   const description = project.excerpt || undefined
   const canonical = `/projekt/${slug}`
+  const primaryImage = project.coverImage ?? project.gallery?.[0]?.image
+  const ogImage = resolveOgImage(primaryImage, title)
+
   return {
     title,
-    description,
+    ...(description ? { description } : {}),
     alternates: { canonical },
-    openGraph: description
-      ? {
-          type: 'website',
-          locale: SITE_LOCALE,
-          url: `${SITE_URL}${canonical}`,
-          siteName: SITE_NAME,
-          title,
-          description,
-        }
-      : undefined,
-    twitter: description
-      ? { card: 'summary_large_image', title, description }
-      : undefined,
+    openGraph: {
+      type: 'article',
+      locale: SITE_LOCALE,
+      url: `${SITE_URL}${canonical}`,
+      siteName: SITE_NAME,
+      title,
+      ...(description ? { description } : {}),
+      ...(typeof project.publishedDate === 'string'
+        ? { publishedTime: project.publishedDate }
+        : {}),
+      ...(typeof project.updatedAt === 'string' ? { modifiedTime: project.updatedAt } : {}),
+      images: [ogImage],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title,
+      ...(description ? { description } : {}),
+      images: [ogImage.url],
+    },
   }
 }
 

@@ -3,7 +3,7 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { getPayload } from '@/lib/payload'
 import { SITE_URL, SITE_NAME, SITE_LOCALE } from '@/lib/site'
-import { eventSchema, breadcrumbSchema, jsonLdGraph } from '@/lib/seo'
+import { eventSchema, breadcrumbSchema, jsonLdGraph, resolveOgImage } from '@/lib/seo'
 import { Container } from '@/components/Container'
 import { PageHero } from '@/components/PageHero'
 import { EventCalendarButtons } from '@/components/EventCalendarButtons'
@@ -52,15 +52,14 @@ export async function generateMetadata({ params }: Args): Promise<Metadata> {
   const event = await getEvent(slug)
   if (!event) return {}
 
-  const image =
-    typeof event.image === 'object' && event.image !== null ? (event.image as Media) : null
   const title = event.title
   const description = event.excerpt || undefined
   const canonical = `/aktivitaet/${event.slug || event.id}`
+  const ogImage = resolveOgImage(event.image, title)
 
   return {
     title,
-    description,
+    ...(description ? { description } : {}),
     alternates: { canonical },
     openGraph: {
       type: 'website',
@@ -69,12 +68,13 @@ export async function generateMetadata({ params }: Args): Promise<Metadata> {
       siteName: SITE_NAME,
       title,
       ...(description ? { description } : {}),
-      ...(image?.url ? { images: [{ url: image.url }] } : {}),
+      images: [ogImage],
     },
     twitter: {
       card: 'summary_large_image',
       title,
       ...(description ? { description } : {}),
+      images: [ogImage.url],
     },
   }
 }
