@@ -249,7 +249,7 @@ export function EventCalendarView({ initialEvents, initialHasNextPage }: Props) 
       if (selectedCategory !== 'all') params.append('category', selectedCategory)
       if (searchQuery) params.append('search', searchQuery)
 
-      const res = await fetch(`/api/events?${params.toString()}`)
+      const res = await fetch(`/api/public/events?${params.toString()}`)
       const data = await res.json()
 
       if (data.docs && Array.isArray(data.docs)) {
@@ -274,7 +274,7 @@ export function EventCalendarView({ initialEvents, initialHasNextPage }: Props) 
       if (cat !== 'all') params.append('category', cat)
       if (searchQuery) params.append('search', searchQuery)
 
-      const res = await fetch(`/api/events?${params.toString()}`)
+      const res = await fetch(`/api/public/events?${params.toString()}`)
       const data = await res.json()
       if (data.docs) {
         setEvents(data.docs)
@@ -295,7 +295,7 @@ export function EventCalendarView({ initialEvents, initialHasNextPage }: Props) 
       if (selectedCategory !== 'all') params.append('category', selectedCategory)
       if (query) params.append('search', query)
 
-      const res = await fetch(`/api/events?${params.toString()}`)
+      const res = await fetch(`/api/public/events?${params.toString()}`)
       const data = await res.json()
       if (data.docs) {
         setEvents(data.docs)

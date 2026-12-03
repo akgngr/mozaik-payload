@@ -43,7 +43,7 @@ export function InfiniteProjectList({ initialProjects, initialHasNextPage }: Pro
     const nextPage = page + 1
 
     try {
-      const res = await fetch(`/api/projects?page=${nextPage}&limit=9`)
+      const res = await fetch(`/api/public/projects?page=${nextPage}&limit=9`)
       const data = await res.json()
 
       if (data.docs && Array.isArray(data.docs)) {
