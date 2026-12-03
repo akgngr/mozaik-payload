@@ -5,7 +5,7 @@ import { getPayload } from "@/lib/payload"
 import { Header } from "@/components/Header"
 import { Footer } from "@/components/Footer"
 import { NewsletterSection } from "@/components/NewsletterSection"
-import { organizationSchema, websiteSchema, jsonLdGraph } from "@/lib/seo"
+import { organizationSchema, websiteSchema, jsonLdGraph, resolveOgImage } from "@/lib/seo"
 import { SITE_URL, SITE_NAME, SITE_DESCRIPTION, SITE_LOCALE } from "@/lib/site"
 import "./globals.css"
 
@@ -27,8 +27,7 @@ export async function generateMetadata(): Promise<Metadata> {
   let siteName = SITE_NAME
   let siteDescription = SITE_DESCRIPTION
   let iconUrl = "/favicon.png"
-  let logoUrl = `${SITE_URL}/mosaik-logo.png`
-  let seoImageUrl = `${SITE_URL}/mosaik-logo.png`
+  let seoMedia: unknown = null
 
   try {
     const payload = await getPayload()
@@ -38,17 +37,16 @@ export async function generateMetadata(): Promise<Metadata> {
     if (typeof settings?.siteIcon === "object" && settings.siteIcon?.url) {
       iconUrl = settings.siteIcon.url
     }
-    if (typeof settings?.logo === "object" && settings.logo?.url) {
-      logoUrl = settings.logo.url
-    }
-    if (typeof settings?.defaultSeoImage === "object" && settings.defaultSeoImage?.url) {
-      seoImageUrl = settings.defaultSeoImage.url
-    } else {
-      seoImageUrl = logoUrl
-    }
+    seoMedia =
+      (typeof settings?.defaultSeoImage === "object" && settings.defaultSeoImage?.url
+        ? settings.defaultSeoImage
+        : null) ??
+      (typeof settings?.logo === "object" && settings.logo?.url ? settings.logo : null)
   } catch {
     // Veritabanı bağlantısı derleme (build) sırasında henüz aktif değilse varsayılan değerleri kullan
   }
+
+  const ogImage = resolveOgImage(seoMedia, siteName)
 
   return {
     metadataBase: new URL(SITE_URL),
@@ -73,20 +71,13 @@ export async function generateMetadata(): Promise<Metadata> {
       siteName,
       title: siteName,
       description: siteDescription,
-      images: [
-        {
-          url: seoImageUrl,
-          width: 1024,
-          height: 353,
-          alt: siteName,
-        },
-      ],
+      images: [ogImage],
     },
     twitter: {
       card: "summary_large_image",
       title: siteName,
       description: siteDescription,
-      images: [seoImageUrl],
+      images: [ogImage.url],
     },
     robots: {
       index: true,

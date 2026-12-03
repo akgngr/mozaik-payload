@@ -262,30 +262,82 @@ export function jsonLdGraph(...nodes: object[]) {
   }
 }
 
+export function toAbsoluteUrl(url?: string | null): string | undefined {
+  if (!url) return undefined
+  if (url.startsWith('http://') || url.startsWith('https://')) return url
+  return `${SITE_URL}${url.startsWith('/') ? '' : '/'}${url}`
+}
+
+type MediaLike = {
+  url?: string | null
+  alt?: string | null
+  width?: number | null
+  height?: number | null
+  sizes?: {
+    hero?: { url?: string | null; width?: number | null; height?: number | null } | null
+    card?: { url?: string | null; width?: number | null; height?: number | null } | null
+  } | null
+}
+
+export interface OgImage {
+  url: string
+  width?: number
+  height?: number
+  alt: string
+}
+
+export function resolveOgImage(media: unknown, fallbackAlt?: string): OgImage {
+  const defaultAlt = fallbackAlt || SITE_NAME
+  if (typeof media === 'object' && media !== null) {
+    const m = media as MediaLike
+    const candidate = m.sizes?.hero?.url ? m.sizes.hero : m.sizes?.card?.url ? m.sizes.card : m
+    const absUrl = toAbsoluteUrl(candidate.url || m.url)
+    if (absUrl) {
+      return {
+        url: absUrl,
+        ...(typeof candidate.width === 'number' ? { width: candidate.width } : {}),
+        ...(typeof candidate.height === 'number' ? { height: candidate.height } : {}),
+        alt: m.alt?.trim() ? m.alt : defaultAlt,
+      }
+    }
+  }
+
+  return {
+    url: `${SITE_URL}/mosaik-logo.png`,
+    width: 1024,
+    height: 353,
+    alt: defaultAlt,
+  }
+}
+
 export function staticPageMetadata(
   path: string,
   title: string,
   description?: string,
+  image?: unknown,
 ): {
   alternates: { canonical: string }
-  openGraph?: Record<string, unknown>
-  twitter?: Record<string, unknown>
+  openGraph: Record<string, unknown>
+  twitter: Record<string, unknown>
 } {
   const canonical = path
+  const ogImage = resolveOgImage(image, title)
   return {
     alternates: { canonical },
-    openGraph: description
-      ? {
-          type: 'website',
-          locale: SITE_LOCALE,
-          url: `${SITE_URL}${canonical}`,
-          siteName: SITE_NAME,
-          title,
-          description,
-        }
-      : undefined,
-    twitter: description
-      ? { card: 'summary_large_image', title, description }
-      : undefined,
+    openGraph: {
+      type: 'website',
+      locale: SITE_LOCALE,
+      url: `${SITE_URL}${canonical}`,
+      siteName: SITE_NAME,
+      title,
+      ...(description ? { description } : {}),
+      images: [ogImage],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title,
+      ...(description ? { description } : {}),
+      images: [ogImage.url],
+    },
   }
 }
