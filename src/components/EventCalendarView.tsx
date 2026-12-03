@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react'
+import Link from 'next/link'
 import { Card } from './Card'
 import { Animated } from './Animated'
 import { PinIcon, ClockIcon } from './icons'
@@ -393,23 +394,51 @@ export function EventCalendarView({ initialEvents, initialHasNextPage }: Props) 
             endDate: ev.endDate || undefined,
           }
 
+          const image =
+            typeof ev.image === 'object' && ev.image !== null ? (ev.image as Media) : null
+          const imageUrl = image?.sizes?.card?.url || image?.url || null
+          const eventHref = `/aktivitaet/${ev.slug || ev.id}`
+
           return (
             <Animated key={`${ev.id}-${i}`} variant="fade-up" delay={(i % 9) * 40}>
               <Card className="overflow-hidden p-6 md:p-8 transition-all hover:shadow-[var(--shadow-card-hover)]">
                 <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
-                  {/* Left: Date badge + Content */}
+                  {/* Left: Image / Date badge + Content */}
                   <div className="flex flex-col gap-6 sm:flex-row sm:items-start">
-                    {/* Date Block */}
-                    <div
-                      className={`flex h-20 w-20 flex-shrink-0 flex-col items-center justify-center rounded-2xl ${catInfo.bg} text-white shadow-md`}
-                    >
-                      <span className="text-[10px] font-bold uppercase tracking-wider opacity-90">
-                        {month} {year}
-                      </span>
-                      <span className="font-display text-2xl font-extrabold leading-none">
-                        {day}
-                      </span>
-                    </div>
+                    {imageUrl ? (
+                      <Link
+                        href={eventHref}
+                        className="relative block h-44 w-full shrink-0 overflow-hidden rounded-2xl sm:h-32 sm:w-44 group"
+                      >
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={imageUrl}
+                          alt={image?.alt?.trim() ? image.alt : ev.title}
+                          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                        />
+                        <div
+                          className={`absolute left-2.5 top-2.5 flex h-12 w-12 flex-col items-center justify-center rounded-xl ${catInfo.bg} text-white shadow-md`}
+                        >
+                          <span className="text-[9px] font-bold uppercase tracking-wider opacity-90">
+                            {month}
+                          </span>
+                          <span className="font-display text-lg font-extrabold leading-none">
+                            {day}
+                          </span>
+                        </div>
+                      </Link>
+                    ) : (
+                      <div
+                        className={`flex h-20 w-20 flex-shrink-0 flex-col items-center justify-center rounded-2xl ${catInfo.bg} text-white shadow-md`}
+                      >
+                        <span className="text-[10px] font-bold uppercase tracking-wider opacity-90">
+                          {month} {year}
+                        </span>
+                        <span className="font-display text-2xl font-extrabold leading-none">
+                          {day}
+                        </span>
+                      </div>
+                    )}
 
                     {/* Event details */}
                     <div className="space-y-2">
@@ -426,9 +455,11 @@ export function EventCalendarView({ initialEvents, initialHasNextPage }: Props) 
                         )}
                       </div>
 
-                      <h3 className="font-display text-2xl font-bold text-ocean-900">
-                        {ev.title}
-                      </h3>
+                      <Link href={eventHref} className="block group">
+                        <h3 className="font-display text-2xl font-bold text-ocean-900 transition-colors group-hover:text-brand-600">
+                          {ev.title}
+                        </h3>
+                      </Link>
 
                       {ev.excerpt && (
                         <p className="max-w-2xl text-sm leading-relaxed text-ocean-700/85">
@@ -454,8 +485,14 @@ export function EventCalendarView({ initialEvents, initialHasNextPage }: Props) 
                     </div>
                   </div>
 
-                  {/* Right: Actions (Add to calendar modal trigger) */}
-                  <div className="flex flex-shrink-0 items-center justify-start md:justify-end">
+                  {/* Right: Actions (Details + Add to calendar modal trigger) */}
+                  <div className="flex flex-shrink-0 flex-wrap items-center justify-start gap-2.5 md:justify-end">
+                    <Link
+                      href={eventHref}
+                      className="inline-flex items-center gap-1.5 rounded-full border border-ocean-200 bg-ocean-50/70 px-4 py-2.5 text-xs font-bold text-ocean-800 transition-all hover:border-brand-400 hover:text-brand-600"
+                    >
+                      Details →
+                    </Link>
                     <button
                       type="button"
                       onClick={() => setActiveModalEvent(calData)}
