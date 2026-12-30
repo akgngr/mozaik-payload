@@ -1,8 +1,15 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import pg from 'pg'
-import { reserve } from '../src/lib/iftar.ts'
+import { reserve as book } from '../src/lib/iftar.ts'
 
+const contact = {
+  firstName: 'Ömer',
+  lastName: 'Şen',
+  email: 'test@example.invalid',
+  phone: '+49 123 456789',
+}
+const reserve = (...args) => book(...args, contact)
 test(
   'Postgres | parallel bookings, retry, input validation, closure',
   { skip: !process.env.TEST_DATABASE_URI },
@@ -17,6 +24,14 @@ test(
     try {
       for (const n of [0, 11, -1, 1.5, '1'])
         assert.equal((await reserve(pool, id, n, crypto.randomUUID())).status, 400)
+      for (const bad of [
+        null,
+        { ...contact, email: 'bad' },
+        { ...contact, firstName: ' ' },
+        { ...contact, phone: 'bad' },
+      ]) {
+        assert.equal((await book(pool, id, 1, crypto.randomUUID(), bad)).status, 400)
+      }
       const groups = await Promise.all(
         Array.from({ length: 25 }, () => reserve(pool, id, 2, crypto.randomUUID())),
       )
@@ -25,6 +40,11 @@ test(
       const code = crypto.randomUUID()
       assert.equal((await reserve(pool, id, 1, code)).remaining, 0)
       assert.equal((await reserve(pool, id, 1, code)).status, 200)
+      const stored = await pool.query(
+        'SELECT first_name AS "firstName",last_name AS "lastName",email,phone FROM iftar_bookings WHERE code=$1',
+        [code],
+      )
+      assert.deepEqual(stored.rows, [contact])
       assert.equal((await reserve(pool, id, 1, crypto.randomUUID())).status, 409)
       assert.equal(
         (

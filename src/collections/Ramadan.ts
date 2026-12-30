@@ -92,11 +92,15 @@ export const Ramadan: CollectionConfig[] = [
     admin: {
       group: 'Ramadan',
       useAsTitle: 'code',
-      defaultColumns: ['event', 'code', 'portions', 'createdAt'],
+      defaultColumns: ['event', 'firstName', 'lastName', 'email', 'phone', 'portions', 'code', 'createdAt'],
     },
     access: { read: staff, delete: staff, create: () => false, update: () => false },
     fields: [
       { name: 'event', type: 'relationship', relationTo: 'ramadan-events', required: true, index: true },
+      { name: 'firstName', label: 'Vorname', type: 'text' },
+      { name: 'lastName', label: 'Nachname', type: 'text' },
+      { name: 'email', label: 'E-Mail', type: 'email' },
+      { name: 'phone', label: 'Telefon', type: 'text' },
       { name: 'code', type: 'text', unique: true, required: true },
       { name: 'portions', label: 'Portionen', type: 'number', required: true },
     ],

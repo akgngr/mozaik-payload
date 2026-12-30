@@ -403,6 +403,10 @@ export interface RamadanGallery {
 export interface IftarBooking {
   id: number;
   event: number | RamadanEvent;
+  firstName?: string | null;
+  lastName?: string | null;
+  email?: string | null;
+  phone?: string | null;
   code: string;
   portions: number;
   updatedAt: string;
@@ -692,6 +696,10 @@ export interface RamadanGallerySelect<T extends boolean = true> {
  */
 export interface IftarBookingsSelect<T extends boolean = true> {
   event?: T;
+  firstName?: T;
+  lastName?: T;
+  email?: T;
+  phone?: T;
   code?: T;
   portions?: T;
   updatedAt?: T;

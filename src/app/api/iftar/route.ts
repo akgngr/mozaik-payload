@@ -13,7 +13,7 @@ export async function POST(request: Request) {
   if (!body) return new Response(null, { status: 400 })
   try {
     const payload = await getPayload()
-    const result = await reserve(payload.db.pool, body.id, body.portions, body.code)
+    const result = await reserve(payload.db.pool, body.id, body.portions, body.code, body.contact)
     return Response.json(result, { status: result.status, headers: { 'Cache-Control': 'no-store' } })
   } catch {
     return new Response(null, { status: 503 })

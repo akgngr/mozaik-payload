@@ -48,7 +48,7 @@ export default async function Privacy() {
           </p>
           <h2>Iftar und Aufnahmen</h2>
           <p>
-            Für die Essensplanung speichern wir Termin, Buchungszeit, Portionszahl und zufälligen Code
+            Für die Anmeldung, Essensplanung und Rückfragen speichern wir Vor- und Nachname, E-Mail-Adresse, optional die Telefonnummer, Termin, Buchungszeit, Portionszahl und Buchungscode
             bis zur Abwicklung der Veranstaltung (Art. 6 Abs. 1 lit. b DSGVO). Eine Angabe der Religion
             ist nicht erforderlich. Zur Stornierung wenden Sie sich mit dem Code an uns. Für
             identifizierbare Fotos und Videos holen wir vor der Veröffentlichung eine Einwilligung ein

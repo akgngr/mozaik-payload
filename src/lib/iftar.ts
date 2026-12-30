@@ -1,6 +1,30 @@
 import type { Payload } from 'payload'
 
-export async function reserve(pool: Payload['db']['pool'], id: number, portions: number, code: string) {
+export async function reserve(
+  pool: Payload['db']['pool'],
+  id: number,
+  portions: number,
+  code: string,
+  contact: Record<string, unknown> | null,
+) {
+  const clean = (v: unknown) => (typeof v === 'string' ? v.trim() : '')
+  const firstName = clean(contact?.firstName)
+  const lastName = clean(contact?.lastName)
+  const email = clean(contact?.email)
+  const phone = clean(contact?.phone)
+  const validName = (s: string) => s.length <= 80 && /\p{L}/u.test(s) && !/\p{Cc}/u.test(s)
+  if (
+    !validName(firstName) ||
+    !validName(lastName) ||
+    email.length > 254 ||
+    !/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(email) ||
+    (phone &&
+      (phone.length > 32 ||
+        !/^\+?[0-9 ()/.-]+$/.test(phone) ||
+        !/^\d{6,15}$/.test(phone.replace(/\D/g, ''))))
+  ) {
+    return { status: 400 }
+  }
   if (
     !Number.isSafeInteger(id) ||
     id < 1 ||
@@ -39,11 +63,10 @@ export async function reserve(pool: Payload['db']['pool'], id: number, portions:
       await client.query('ROLLBACK')
       return { status: Number(total.retry) === portions ? 200 : 409, remaining }
     }
-    await client.query('INSERT INTO iftar_bookings(event_id, portions, code) VALUES ($1,$2,$3)', [
-      id,
-      portions,
-      code,
-    ])
+    await client.query(
+      'INSERT INTO iftar_bookings(event_id, portions, code, first_name, last_name, email, phone) VALUES ($1,$2,$3,$4,$5,$6,$7)',
+      [id, portions, code, firstName, lastName, email, phone || null],
+    )
     await client.query('COMMIT')
     return { status: 201, remaining: remaining - portions }
   } catch (error) {
