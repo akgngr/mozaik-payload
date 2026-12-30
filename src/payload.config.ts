@@ -1,3 +1,4 @@
+import { Ramadan } from "./collections/Ramadan"
 import path from 'path'
 import { fileURLToPath } from 'url'
 import { postgresAdapter } from '@payloadcms/db-postgres'
@@ -30,7 +31,7 @@ export default buildConfig({
       baseDir: path.resolve(dirname),
     },
   },
-  collections: [Users, Media, Pages, Projects, Subscribers, Events],
+  collections: [Users, Media, Pages, Projects, Subscribers, Events, ...Ramadan],
   globals: [Header, Footer, SiteSettings, Homepage, Donation, ContactInfo],
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || '',

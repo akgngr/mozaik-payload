@@ -114,6 +114,7 @@ export const ContactForm = ({ email }: { email: string }) => {
         </label>
         <textarea id="message" name="message" required rows={5} disabled={loading} className={inputClass} />
       </div>
+      <p className="text-sm">Bitte keine Bankdaten angeben. <a href="/datenschutzerklarung" className="underline">Datenschutz</a></p>
       <button
         type="submit"
         disabled={loading}

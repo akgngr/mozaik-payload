@@ -5,7 +5,16 @@ export const Users: CollectionConfig = {
   admin: {
     useAsTitle: 'email',
   },
-  auth: true,
+  auth: {
+    maxLoginAttempts: 5,
+    lockTime: 15 * 60 * 1000,
+    cookies: {
+      secure: (process.env.NEXT_PUBLIC_SERVER_URL || 'https://mosaik-russelsheim.de').startsWith(
+        'https://',
+      ),
+      sameSite: 'Lax',
+    },
+  },
   fields: [
     {
       name: 'name',

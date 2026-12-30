@@ -1,14 +1,23 @@
+import { association } from '@/lib/legal'
 import { NextResponse } from 'next/server'
 import { getPayload } from '@/lib/payload'
 
 export async function POST(req: Request) {
-  let targetEmail: string | undefined
-  let recipientSource: string | undefined
-
   try {
     const { name, email, subject, message, copyToSender } = await req.json()
 
-    if (!name || !email || !message) {
+    if (
+      typeof name !== 'string' ||
+      !name.trim() ||
+      name.length > 150 ||
+      typeof email !== 'string' ||
+      email.length > 254 ||
+      typeof message !== 'string' ||
+      !message.trim() ||
+      message.length > 10000 ||
+      (subject != null && (typeof subject !== 'string' || subject.length > 200)) ||
+      /[\r\n]/.test(name + email + (subject || ''))
+    ) {
       return NextResponse.json(
         { error: 'Bitte füllen Sie alle Pflichtfelder aus (Name, E-Mail, Nachricht).' },
         { status: 400 },
@@ -16,7 +25,7 @@ export async function POST(req: Request) {
     }
 
     // Basic email validation
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+    const emailRegex = /^[^\s@,;<>"]+@[^\s@,;<>"]+\.[^\s@,;<>"]+$/
     if (!emailRegex.test(email)) {
       return NextResponse.json(
         { error: 'Bitte geben Sie eine gültige E-Mail-Adresse ein.' },
@@ -26,25 +35,7 @@ export async function POST(req: Request) {
 
     const payload = await getPayload()
 
-    targetEmail = process.env.SMTP_TO_ADDRESS
-    recipientSource = targetEmail ? 'SMTP_TO_ADDRESS' : undefined
-    if (!targetEmail) {
-      try {
-        const contactInfo = await payload.findGlobal({ slug: 'contact-info' })
-        targetEmail = contactInfo?.email || undefined
-        recipientSource = targetEmail ? 'contact-info global' : undefined
-      } catch (error) {
-        payload.logger.warn({ err: error }, 'Could not load contact email from global config')
-      }
-    }
-    if (!targetEmail) {
-      targetEmail = process.env.SMTP_USER || process.env.SMTP_FROM_ADDRESS || 'info@mosaik-ruesselsheim.de'
-      recipientSource = process.env.SMTP_USER
-        ? 'SMTP_USER fallback'
-        : process.env.SMTP_FROM_ADDRESS
-          ? 'SMTP_FROM_ADDRESS fallback'
-          : 'hardcoded fallback'
-    }
+    const targetEmail = process.env.SMTP_TO_ADDRESS || (await association()).email
 
     const emailSubject = `[Website Kontakt] ${subject || 'Neue Anfrage'}: ${name}`
     const fromAddress = process.env.SMTP_FROM_ADDRESS || 'info@mosaik-ruesselsheim.de'
@@ -57,20 +48,7 @@ export async function POST(req: Request) {
       throw new Error('Both MAILJET_API_KEY and MAILJET_API_SECRET must be configured.')
     }
 
-    payload.logger.info(
-      {
-        to: targetEmail,
-        recipientSource,
-        provider: useMailjetApi ? 'Mailjet Email API v3.1' : 'SMTP',
-        ...(!useMailjetApi && {
-          smtpHost: process.env.SMTP_HOST || '(not configured)',
-          smtpPort: process.env.SMTP_PORT || '587',
-          smtpSecure: process.env.SMTP_SECURE === 'true' || process.env.SMTP_PORT === '465',
-        }),
-        from: fromAddress,
-      },
-      'Contact form email submission started',
-    )
+    if (!useMailjetApi && !process.env.SMTP_HOST) throw new Error('Mail service unavailable')
 
     const html = `
         <!DOCTYPE html>
@@ -93,7 +71,7 @@ export async function POST(req: Request) {
         <body>
           <div class="container">
             <div class="header">
-              <h2>Mosaik e.V. - Neue Kontaktanfrage</h2>
+              <h2>Mosaik Dialog und Kultur e.V. - Neue Kontaktanfrage</h2>
             </div>
             <div class="content">
               <div class="field">
@@ -114,16 +92,16 @@ export async function POST(req: Request) {
               </div>
             </div>
             <div class="footer">
-              Diese E-Mail wurde automatisch über das Kontaktformular auf mosaik-ruesselsheim.de gesendet.
+              Diese E-Mail wurde automatisch über das Kontaktformular auf mosaik-russelsheim.de gesendet.
             </div>
           </div>
         </body>
         </html>
       `
 
-    const sendTo = async (to: string, recipientType: string) => {
+    const sendTo = async (to: string) => {
       if (useMailjetApi && mailjetApiKey && mailjetApiSecret) {
-        const mailjetResult = await sendMailjetEmail({
+        await sendMailjetEmail({
           apiKey: mailjetApiKey,
           apiSecret: mailjetApiSecret,
           fromAddress,
@@ -135,56 +113,27 @@ export async function POST(req: Request) {
           html,
           text: `Neue Kontaktanfrage von ${name}\nE-Mail: ${email}\nBetreff: ${subject || 'Allgemeine Anfrage'}\n\n${message}`,
         })
-
-        payload.logger.info(
-          { to, recipientType, recipientSource, ...mailjetResult },
-          'Mailjet Email API response for contact form email',
-        )
       } else {
-        const smtpResult: unknown = await payload.sendEmail({
+        await payload.sendEmail({
           to,
-          replyTo: `${name} <${email}>`,
+          replyTo: { name, address: email },
           subject: emailSubject,
           html,
         })
-
-        payload.logger.info(
-          {
-            to,
-            recipientType,
-            recipientSource,
-            ...getSmtpResponseDetails(smtpResult),
-          },
-          'SMTP response for contact form email',
-        )
       }
     }
 
-    await sendTo(targetEmail, 'contact inbox')
+    await sendTo(targetEmail)
 
     let copySent = false
     if (copyToSender === true) {
       try {
-        await sendTo(email, 'form sender copy')
+        await sendTo(email)
         copySent = true
-      } catch (error) {
-        payload.logger.error(
-          { err: error, to: email, recipientType: 'form sender copy' },
-          'Could not send contact form copy to sender',
-        )
+      } catch {
+        payload.logger.warn('Contact form copy failed')
       }
     }
-
-    payload.logger.info(
-      {
-        to: targetEmail,
-        recipientSource,
-        provider: useMailjetApi ? 'Mailjet Email API v3.1' : 'SMTP',
-        copyRequested: copyToSender === true,
-        copySent,
-      },
-      'Contact form email submission completed',
-    )
 
     return NextResponse.json({
       success: true,
@@ -194,25 +143,12 @@ export async function POST(req: Request) {
           : 'Vielen Dank! Ihre Nachricht wurde erfolgreich gesendet.',
       copySent,
     })
-  } catch (error: any) {
-    console.error('Contact form send email error:', {
-      error,
-      to: targetEmail,
-      recipientSource,
-      provider: process.env.MAILJET_API_KEY || process.env.MAILJET_API_SECRET
-        ? 'Mailjet Email API v3.1'
-        : 'SMTP',
-      ...(!(process.env.MAILJET_API_KEY || process.env.MAILJET_API_SECRET) && {
-        smtpHost: process.env.SMTP_HOST || '(not configured)',
-        smtpPort: process.env.SMTP_PORT || '587',
-      }),
-      ...getSmtpResponseDetails(error),
-    })
+  } catch {
+    console.error('Contact mail delivery failed')
     return NextResponse.json(
       {
         error:
           'Die Nachricht konnte nicht gesendet werden. Bitte versuchen Sie es später erneut oder schreiben Sie direkt an unsere E-Mail-Adresse.',
-        details: process.env.NODE_ENV === 'development' ? error?.message : undefined,
       },
       { status: 500 },
     )
@@ -272,9 +208,7 @@ async function sendMailjetEmail({
   }
 
   const messages =
-    typeof result === 'object' && result !== null && 'Messages' in result
-      ? result.Messages
-      : undefined
+    typeof result === 'object' && result !== null && 'Messages' in result ? result.Messages : undefined
   const firstMessage = Array.isArray(messages) ? messages[0] : undefined
 
   if (typeof firstMessage !== 'object' || firstMessage === null) {
@@ -319,27 +253,6 @@ class MailjetApiError extends Error {
       ...(response && { response }),
     })
   }
-}
-
-function getSmtpResponseDetails(value: unknown): Record<string, string | number> {
-  if (typeof value !== 'object' || value === null) {
-    return {}
-  }
-
-  const details: Record<string, string | number> = {}
-  const response = 'response' in value ? value.response : undefined
-  const responseCode = 'responseCode' in value ? value.responseCode : undefined
-  const messageId = 'messageId' in value ? value.messageId : undefined
-  const code = 'code' in value ? value.code : undefined
-  const command = 'command' in value ? value.command : undefined
-
-  if (typeof response === 'string') details.response = response
-  if (typeof responseCode === 'number') details.responseCode = responseCode
-  if (typeof messageId === 'string') details.messageId = messageId
-  if (typeof code === 'string') details.code = code
-  if (typeof command === 'string') details.command = command
-
-  return details
 }
 
 function escapeHtml(str: string): string {

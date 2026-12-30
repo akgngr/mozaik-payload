@@ -4,15 +4,16 @@ export const Subscribers: CollectionConfig = {
   slug: 'subscribers',
   admin: {
     useAsTitle: 'email',
-    defaultColumns: ['email', 'source', 'status', 'createdAt'],
+    defaultColumns: ['email', 'source', 'status', 'confirmedAt'],
   },
   access: {
-    create: () => true, // Herkes abone olabilir (frontend form)
+    create: () => false,
     read: ({ req: { user } }) => Boolean(user), // Sadece adminler okuyabilir
     update: ({ req: { user } }) => Boolean(user),
     delete: ({ req: { user } }) => Boolean(user),
   },
   fields: [
+    { name: 'confirmedAt', type: 'date', admin: { readOnly: true } },
     {
       name: 'email',
       type: 'email',
@@ -23,7 +24,7 @@ export const Subscribers: CollectionConfig = {
     {
       name: 'status',
       type: 'select',
-      defaultValue: 'active',
+      defaultValue: 'unsubscribed',
       options: [
         { label: 'Aktiv', value: 'active' },
         { label: 'Abgemeldet', value: 'unsubscribed' },

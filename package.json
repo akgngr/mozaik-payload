@@ -18,6 +18,8 @@
     "db:restore": "node scripts/restore-db.mjs"
   },
   "dependencies": {
+    "@fontsource-variable/nunito-sans": "^6.0.1",
+    "@fontsource-variable/source-sans-3": "^6.0.1",
     "@payloadcms/db-postgres": "3.94.2",
     "@payloadcms/email-nodemailer": "^3.94.2",
     "@payloadcms/next": "3.94.2",

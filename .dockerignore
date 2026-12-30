@@ -15,3 +15,5 @@ scripts/generate-full-backup.ts
 generate_report_pdf.py
 google_ads_musteri_raporu.html
 test.pdf
+
+*.sql

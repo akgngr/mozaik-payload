@@ -1,3 +1,4 @@
+import { association } from '@/lib/legal'
 import Image from 'next/image'
 import Link from 'next/link'
 import type { Metadata } from 'next'
@@ -70,11 +71,11 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 // FAQ based on the organisation's real data (no fabricated facts)
-const faqItems: FaqItem[] = [
+const getFaq = (org: Awaited<ReturnType<typeof association>>): FaqItem[] => [
   {
     question: 'Was ist Mosaik Dialog und Kultur e.V.?',
     answer:
-      'Mosaik Dialog und Kultur ist ein eingetragener gemeinnütziger Verein mit Sitz in Rüsselsheim. Sein Ziel ist die Förderung von Bildung, Jugendarbeit und interkulturellem Dialog.',
+      'Mosaik Dialog und Kultur e.V. ist ein eingetragener gemeinnütziger Verein mit Sitz in Rüsselsheim. Sein Ziel ist die Förderung von Bildung, Jugendarbeit und interkulturellem Dialog.',
   },
   {
     question: 'Welche Angebote und Programme gibt es?',
@@ -98,12 +99,12 @@ const faqItems: FaqItem[] = [
   },
   {
     question: 'Seit wann besteht der Verein?',
-    answer: 'Der Verein Mosaik Dialog und Kultur wurde im Jahr 2015 gegründet.',
+    answer: 'Der Verein Mosaik Dialog und Kultur e.V. wurde im Jahr 2015 gegründet.',
   },
   {
     question: 'Wie erreiche ich den Verein?',
     answer:
-      'Erreichbar sind Sie unter der E-Mail-Adresse kontakt@mosaik-russelsheim.de oder telefonisch unter +49 179-7051273.',
+      `Sie erreichen uns unter ${org.email} oder telefonisch unter ${org.phone}.`,
   },
 ]
 
@@ -140,7 +141,7 @@ const initialDemoEvents: Partial<EventType>[] = [
     title: 'Familien-Kreativnachmittag',
     category: 'youth',
     eventDate: makeCleanEventDate(7, 14, 0),
-    location: 'Mosaik e.V., Bahnhofstraße 20, Rüsselsheim',
+    location: 'Mosaik Dialog und Kultur e.V., Bahnhofstraße 20, Rüsselsheim',
     excerpt:
       'Gemeinsam malen, basteln und spielen für Kinder und Eltern. Ein bunter Nachmittag.',
     isHighlight: false,
@@ -167,6 +168,8 @@ const werteList = [
 ]
 
 export default async function HomePage() {
+  const org = await association()
+  const faqItems = getFaq(org)
   let home: any = {}
   let projects: any = { docs: [] }
   let eventsResult: any = { docs: [] }
@@ -521,7 +524,7 @@ export default async function HomePage() {
             </Animated>
             <Animated variant="fade-up" delay={80}>
               <p className="mt-6 text-center text-lg leading-relaxed text-ocean-700/90">
-                Mosaik Dialog und Kultur ist ein <strong>gemeinnütziger Verein</strong> in
+                Mosaik Dialog und Kultur e.V. ist ein <strong>gemeinnütziger Verein</strong> in
                 Rüsselsheim. Er fördert <strong>Bildung, Jugendarbeit und interkulturellen Dialog</strong>{' '}
                 im Kreis Groß-Gerau und im Main-Taunus-Kreis.
               </p>

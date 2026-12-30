@@ -20,7 +20,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/*
 
 # Enable and pin pnpm version
-RUN corepack enable && corepack prepare pnpm@9.15.1 --activate
+RUN corepack enable && corepack prepare pnpm@10.34.7 --activate
 
 # --- Stage 2: Dependencies Installation ---
 FROM base AS deps
@@ -28,7 +28,7 @@ WORKDIR /app
 
 ENV NODE_ENV=development
 
-COPY package.json pnpm-lock.yaml ./
+COPY package.json pnpm-lock.yaml .npmrc ./
 RUN pnpm install --frozen-lockfile
 
 # --- Stage 3: Build Application ---
@@ -41,7 +41,7 @@ COPY . .
 # Build-time environment variables (with fallbacks for static generation)
 ARG DATABASE_URI="postgresql://postgres:postgres@localhost:5432/mosaik"
 ARG PAYLOAD_SECRET="temporary_build_secret_min_32_characters_123456"
-ARG NEXT_PUBLIC_SERVER_URL="http://localhost:3000"
+ARG NEXT_PUBLIC_SERVER_URL="https://mosaik-russelsheim.de"
 
 ENV DATABASE_URI=${DATABASE_URI}
 ENV PAYLOAD_SECRET=${PAYLOAD_SECRET}
@@ -67,7 +67,6 @@ COPY --from=builder /app/public ./public
 COPY --from=builder /app/.next ./.next
 COPY --from=builder /app/src ./src
 COPY --from=builder /app/scripts ./scripts
-COPY --from=builder /app/neon_backup_mosaik.sql ./neon_backup_mosaik.sql
 COPY --from=builder /app/next.config.mjs ./next.config.mjs
 COPY --from=builder /app/tsconfig.json ./tsconfig.json
 

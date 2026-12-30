@@ -73,6 +73,10 @@ export interface Config {
     projects: Project;
     subscribers: Subscriber;
     events: Event;
+    'ramadan-days': RamadanDay;
+    'ramadan-events': RamadanEvent;
+    'ramadan-gallery': RamadanGallery;
+    'iftar-bookings': IftarBooking;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -86,6 +90,10 @@ export interface Config {
     projects: ProjectsSelect<false> | ProjectsSelect<true>;
     subscribers: SubscribersSelect<false> | SubscribersSelect<true>;
     events: EventsSelect<false> | EventsSelect<true>;
+    'ramadan-days': RamadanDaysSelect<false> | RamadanDaysSelect<true>;
+    'ramadan-events': RamadanEventsSelect<false> | RamadanEventsSelect<true>;
+    'ramadan-gallery': RamadanGallerySelect<false> | RamadanGallerySelect<true>;
+    'iftar-bookings': IftarBookingsSelect<false> | IftarBookingsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -305,6 +313,7 @@ export interface Project {
  */
 export interface Subscriber {
   id: number;
+  confirmedAt?: string | null;
   email: string;
   status?: ('active' | 'unsubscribed') | null;
   source?: string | null;
@@ -326,6 +335,77 @@ export interface Event {
   excerpt?: string | null;
   image?: (number | null) | Media;
   isHighlight?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ramadan-days".
+ */
+export interface RamadanDay {
+  id: number;
+  title: string;
+  published?: boolean | null;
+  publishAt: string;
+  day: number;
+  verse: string;
+  hadith: string;
+  article: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  };
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ramadan-events".
+ */
+export interface RamadanEvent {
+  id: number;
+  title: string;
+  published?: boolean | null;
+  start: string;
+  location: string;
+  description?: string | null;
+  capacity?: number | null;
+  closed?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ramadan-gallery".
+ */
+export interface RamadanGallery {
+  id: number;
+  title: string;
+  published?: boolean | null;
+  event: number | RamadanEvent;
+  file: number | Media;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "iftar-bookings".
+ */
+export interface IftarBooking {
+  id: number;
+  event: number | RamadanEvent;
+  code: string;
+  portions: number;
   updatedAt: string;
   createdAt: string;
 }
@@ -376,6 +456,22 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'events';
         value: number | Event;
+      } | null)
+    | ({
+        relationTo: 'ramadan-days';
+        value: number | RamadanDay;
+      } | null)
+    | ({
+        relationTo: 'ramadan-events';
+        value: number | RamadanEvent;
+      } | null)
+    | ({
+        relationTo: 'ramadan-gallery';
+        value: number | RamadanGallery;
+      } | null)
+    | ({
+        relationTo: 'iftar-bookings';
+        value: number | IftarBooking;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -542,6 +638,7 @@ export interface ProjectsSelect<T extends boolean = true> {
  * via the `definition` "subscribers_select".
  */
 export interface SubscribersSelect<T extends boolean = true> {
+  confirmedAt?: T;
   email?: T;
   status?: T;
   source?: T;
@@ -562,6 +659,59 @@ export interface EventsSelect<T extends boolean = true> {
   excerpt?: T;
   image?: T;
   isHighlight?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ramadan-days_select".
+ */
+export interface RamadanDaysSelect<T extends boolean = true> {
+  title?: T;
+  published?: T;
+  publishAt?: T;
+  day?: T;
+  verse?: T;
+  hadith?: T;
+  article?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ramadan-events_select".
+ */
+export interface RamadanEventsSelect<T extends boolean = true> {
+  title?: T;
+  published?: T;
+  start?: T;
+  location?: T;
+  description?: T;
+  capacity?: T;
+  closed?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ramadan-gallery_select".
+ */
+export interface RamadanGallerySelect<T extends boolean = true> {
+  title?: T;
+  published?: T;
+  event?: T;
+  file?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "iftar-bookings_select".
+ */
+export interface IftarBookingsSelect<T extends boolean = true> {
+  event?: T;
+  code?: T;
+  portions?: T;
   updatedAt?: T;
   createdAt?: T;
 }

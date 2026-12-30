@@ -1,3 +1,4 @@
+import { modernize } from '@/lib/legal'
 import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
 import { getPayload } from '@/lib/payload'
@@ -31,6 +32,7 @@ export const PageContent = async ({ slug }: { slug: string }) => {
     }
   }
 
+  if (slug === 'impressum' && page.content) page.content = {...page.content, root:modernize(page.content.root)}
   const pageTitle = page.title === 'Über Uns' ? 'Über uns' : page.title
 
   const jsonLd = jsonLdGraph(

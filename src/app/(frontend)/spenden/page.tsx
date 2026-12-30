@@ -56,7 +56,8 @@ export default async function SpendenPage() {
             <Card className="p-8 md:p-12">
               <h2 className="text-center font-display text-3xl text-ocean-900">Unterstützen Sie uns</h2>
 
-              {donation.paypalUrl && (
+              <p className="mt-4 text-center">Bitte senden Sie keine Bankdaten per E-Mail. <a className="underline" href="/datenschutzerklarung">Datenschutz</a></p>
+              {/^https:\/\/(www\.)?(paypal\.com|paypal\.me)\/[^#\s]+/i.test(donation.paypalUrl) && (
                 <div className="mt-8 text-center">
                   <Button href={donation.paypalUrl} target="_blank">
                     Mit PayPal spenden

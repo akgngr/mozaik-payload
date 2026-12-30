@@ -7,7 +7,7 @@ import {
   SITE_CONTACT,
 } from './site'
 
-export function organizationSchema(socialLinks?: { platform: string; url: string }[]) {
+export function organizationSchema(socialLinks?: { platform: string; url: string }[], contact = {...SITE_CONTACT,...SITE_ADDRESS} as typeof SITE_CONTACT & Pick<typeof SITE_ADDRESS,"streetAddress"|"postalCode">) {
   const sameAs = [SITE_URL]
   if (socialLinks && socialLinks.length > 0) {
     socialLinks.forEach((s) => {
@@ -22,12 +22,12 @@ export function organizationSchema(socialLinks?: { platform: string; url: string
     name: SITE_NAME,
     url: SITE_URL,
     description: SITE_DESCRIPTION,
-    email: SITE_CONTACT.email,
-    telephone: SITE_CONTACT.phone,
+    email: contact.email,
+    telephone: contact.phone,
     foundingDate: '2015',
     address: {
       '@type': 'PostalAddress',
-      ...SITE_ADDRESS,
+      ...SITE_ADDRESS, streetAddress:contact.streetAddress, postalCode:contact.postalCode,
     },
     logo: {
       '@type': 'ImageObject',
@@ -42,8 +42,8 @@ export function organizationSchema(socialLinks?: { platform: string; url: string
     contactPoint: [
       {
         '@type': 'ContactPoint',
-        telephone: SITE_CONTACT.phone,
-        email: SITE_CONTACT.email,
+        telephone: contact.phone,
+        email: contact.email,
         contactType: 'customer service',
         areaServed: 'DE',
         availableLanguage: ['de', 'tr', 'en'],

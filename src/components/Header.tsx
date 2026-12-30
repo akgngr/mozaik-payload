@@ -33,6 +33,8 @@ export const Header = async () => {
     }
   })
 
+  if (!navItems.some(item => item.url === "/ramadan")) navItems.push({label:"Ramadan", url:"/ramadan"})
+
   const logoUrl =
     (typeof siteSettings?.logo === 'object' && siteSettings.logo?.url) ||
     '/mosaik-logo.png'
@@ -64,8 +66,8 @@ export const Header = async () => {
 
 
 
-          <nav className="hidden items-center gap-8 lg:flex">
-            <ul className="flex items-center gap-7 text-[15px] font-semibold text-ocean-800">
+          <nav className="hidden items-center gap-5 xl:flex">
+            <ul className="flex items-center gap-5 text-[15px] font-semibold text-ocean-800">
               {navItems.map((item) => (
                 <li key={item.url}>
                   <Link

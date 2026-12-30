@@ -3,6 +3,7 @@ import { getPayload } from '@/lib/payload'
 import { SITE_URL } from '@/lib/site'
 
 const staticRoutes = [
+  { path: "/ramadan", priority: 0.9, changeFrequency: "daily" as const },
   { path: '', priority: 1, changeFrequency: 'daily' as const },
   { path: '/ueber-uns', priority: 0.9, changeFrequency: 'monthly' as const },
   { path: '/aktivitaet', priority: 0.9, changeFrequency: 'daily' as const },

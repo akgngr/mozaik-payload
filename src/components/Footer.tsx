@@ -1,3 +1,5 @@
+import { association } from '@/lib/legal'
+import { ConsentSettings } from './MapConsent'
 import Image from 'next/image'
 import Link from 'next/link'
 import type { ReactElement } from 'react'
@@ -5,7 +7,15 @@ import { getPayload } from '@/lib/payload'
 import type { Footer as FooterType, SiteSetting } from '@/payload-types'
 import { Container } from './Container'
 import { MosaicPattern } from './MosaicPattern'
-import { FacebookIcon, InstagramIcon, MailIcon, PhoneIcon, PinIcon, TwitterIcon, YoutubeIcon } from './icons'
+import {
+  FacebookIcon,
+  InstagramIcon,
+  MailIcon,
+  PhoneIcon,
+  PinIcon,
+  TwitterIcon,
+  YoutubeIcon,
+} from './icons'
 
 const socialIcons: Record<string, (props: { className?: string }) => ReactElement> = {
   facebook: FacebookIcon,
@@ -15,6 +25,7 @@ const socialIcons: Record<string, (props: { className?: string }) => ReactElemen
 }
 
 export const Footer = async () => {
+  const org = await association()
   let footer: FooterType | null = null
   let siteSettings: SiteSetting | null = null
 
@@ -40,11 +51,9 @@ export const Footer = async () => {
     siteSettings?.siteName ||
     'Mosaik Dialog und Kultur e.V.'
   const logoWidth =
-    (typeof siteSettings?.logoLight === 'object' && siteSettings.logoLight?.width) ||
-    1024
+    (typeof siteSettings?.logoLight === 'object' && siteSettings.logoLight?.width) || 1024
   const logoHeight =
-    (typeof siteSettings?.logoLight === 'object' && siteSettings.logoLight?.height) ||
-    353
+    (typeof siteSettings?.logoLight === 'object' && siteSettings.logoLight?.height) || 353
 
   return (
     <footer className="relative overflow-hidden bg-ocean-950 text-white">
@@ -74,7 +83,13 @@ export const Footer = async () => {
           <div className="md:col-span-3">
             <h3 className="mb-5 font-display text-lg text-white">Offiziell</h3>
             <ul className="space-y-3 text-sm text-white/70">
-              {(footer?.links || []).map((link) => {
+              {[
+                ...(footer?.links || []).filter(
+                  (l) => !['/impressum', '/datenschutzerklarung'].includes(l.url),
+                ),
+                { label: 'Impressum', url: '/impressum' },
+                { label: 'Datenschutzerklärung', url: '/datenschutzerklarung' },
+              ].map((link) => {
                 let label = link.label
                 if (label === 'Über Uns') label = 'Über uns'
                 if (label === 'Projekt') label = 'Projekte'
@@ -93,21 +108,20 @@ export const Footer = async () => {
           <div className="md:col-span-4">
             <h3 className="mb-5 font-display text-lg text-white">Kontakt</h3>
             <ul className="space-y-4 text-sm text-white/70">
-              {footer?.phone && (
-                <li className="flex items-center gap-3">
-                  <PhoneIcon className="h-4 w-4 shrink-0 text-blue-300" /> {footer.phone}
-                </li>
-              )}
-              {footer?.email && (
-                <li className="flex items-center gap-3">
-                  <MailIcon className="h-4 w-4 shrink-0 text-blue-300" /> {footer.email}
-                </li>
-              )}
-              {footer?.address && (
-                <li className="flex items-start gap-3">
-                  <PinIcon className="mt-0.5 h-4 w-4 shrink-0 text-blue-300" /> {footer.address}
-                </li>
-              )}
+              <li className="flex items-center gap-3">
+                <PhoneIcon className="h-4 w-4 shrink-0 text-blue-300" />{' '}
+                <a href={`tel:${org.phone.replace(/[^+0-9]/g, '')}`}>{org.phone}</a>
+              </li>
+              <li className="flex items-center gap-3">
+                <MailIcon className="h-4 w-4 shrink-0 text-blue-300" />{' '}
+                <a className="break-all" href={`mailto:${org.email}`}>
+                  {org.email}
+                </a>
+              </li>
+              <li className="flex items-start gap-3">
+                <PinIcon className="mt-0.5 h-4 w-4 shrink-0 text-blue-300" />{' '}
+                {org.addressLine1 + ', ' + org.addressLine2}
+              </li>
             </ul>
             <div className="mt-8 flex gap-3">
               {(footer?.socialLinks || []).map((social) => {
@@ -130,10 +144,11 @@ export const Footer = async () => {
         </div>
 
         <div className="flex flex-col items-center justify-between gap-3 border-t border-white/10 py-7 text-xs text-white/50 md:flex-row">
-          <p>© {new Date().getFullYear()} Mosaik Dialog und Kultur e.V. — Alle Rechte vorbehalten.</p>
-          <p className="font-medium tracking-wide text-white/70">
-            Gemeinsam. Verstehen. Verbinden.
+          <ConsentSettings />
+          <p>
+            © {new Date().getFullYear()} {org.organisation} — Alle Rechte vorbehalten.
           </p>
+          <p className="font-medium tracking-wide text-white/70">Gemeinsam. Verstehen. Verbinden.</p>
         </div>
       </Container>
     </footer>

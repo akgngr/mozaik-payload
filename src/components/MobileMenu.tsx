@@ -18,7 +18,7 @@ export const MobileMenu = ({
   const [open, setOpen] = useState(false)
 
   return (
-    <div className="lg:hidden">
+    <div className="xl:hidden">
       <button
         aria-label="Menü öffnen"
         onClick={() => setOpen((v) => !v)}

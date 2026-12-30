@@ -8,6 +8,7 @@ import { ArrowRightIcon, MailIcon } from './icons'
 
 export function NewsletterSection() {
   const [email, setEmail] = useState('')
+  const [unsubscribe, setUnsubscribe] = useState(false)
   const [loading, setLoading] = useState(false)
   const [status, setStatus] = useState<'idle' | 'success' | 'error' | 'already'>('idle')
   const [feedbackMessage, setFeedbackMessage] = useState('')
@@ -24,7 +25,7 @@ export function NewsletterSection() {
       const res = await fetch('/api/newsletter', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email }),
+        body: JSON.stringify({ email, unsubscribe, consent: true }),
       })
 
       const data = await res.json()
@@ -89,10 +90,11 @@ export function NewsletterSection() {
                 Kurse und Möglichkeiten, sich in Rüsselsheim zu engagieren.
               </p>
 
-              <form onSubmit={handleSubmit} className="mt-8">
+              <form id="newsletter" onSubmit={handleSubmit} className="mt-8">
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
                   <div className="relative flex-1">
                     <input
+                      aria-label="E-Mail-Adresse"
                       type="email"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
@@ -110,7 +112,7 @@ export function NewsletterSection() {
                       'Wird angemeldet...'
                     ) : (
                       <>
-                        Anmelden <ArrowRightIcon className="h-4 w-4" />
+                        {unsubscribe ? 'Abmelden' : 'Anmelden'} <ArrowRightIcon className="h-4 w-4" />
                       </>
                     )}
                   </button>
@@ -140,9 +142,25 @@ export function NewsletterSection() {
                   </div>
                 )}
 
-                <p className="mt-4 text-xs text-ocean-500">
-                  Kein Spam. Sie können sich jederzeit mit einem Klick wieder abmelden.
-                </p>
+                <label className="mt-5 block text-sm">
+                  <input key={String(unsubscribe)} type="checkbox" required />{' '}
+                  {unsubscribe
+                    ? 'Ich möchte mich abmelden.'
+                    : 'Ich willige in den Newsletter per E-Mail ein. Widerruf jederzeit möglich.'}{' '}
+                  <a href="/datenschutzerklarung" className="underline">
+                    Datenschutz
+                  </a>
+                </label>
+                <button
+                  type="button"
+                  className="mt-3 underline"
+                  onClick={() => {
+                    setUnsubscribe(!unsubscribe)
+                    setStatus('idle')
+                  }}
+                >
+                  {unsubscribe ? 'Zur Anmeldung' : 'Newsletter abbestellen'}
+                </button>
               </form>
             </div>
           </div>

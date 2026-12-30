@@ -1,3 +1,5 @@
+import { association } from '@/lib/legal'
+import { ConsentMap } from "@/components/MapConsent"
 import { getPayload } from '@/lib/payload'
 import { staticPageMetadata, contactPageSchema, breadcrumbSchema, jsonLdGraph } from '@/lib/seo'
 import { Container } from '@/components/Container'
@@ -28,6 +30,7 @@ export default async function KontaktPage() {
     // Veritabanı derleme sırasında erişilemezse boş obje ile devam et
   }
 
+  Object.assign(contact,await association())
   const jsonLd = jsonLdGraph(
     contactPageSchema(),
     breadcrumbSchema([
@@ -52,7 +55,7 @@ export default async function KontaktPage() {
               <p className="mb-8 text-sm text-ocean-800/70">
                 Wir melden uns so schnell wie möglich zurück.
               </p>
-              <ContactForm email={contact.email || 'kontakt@mosaik-ruesselsheim.de'} />
+              <ContactForm email={contact.email} />
             </Card>
 
             <div className="space-y-6">
@@ -117,12 +120,7 @@ export default async function KontaktPage() {
 
           {contact.mapEmbedUrl && (
             <Card className="mt-8 overflow-hidden !p-0">
-              <iframe
-                src={contact.mapEmbedUrl}
-                className="h-96 w-full"
-                loading="lazy"
-                title="Standort Karte"
-              />
+              <ConsentMap src={contact.mapEmbedUrl}/>
             </Card>
           )}
         </Container>

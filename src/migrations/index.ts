@@ -1,3 +1,4 @@
+import * as ramadan from "./20261230_120000";
 import * as migration_20260712_195239 from './20260712_195239';
 import * as migration_20260828_143656 from './20260828_143656';
 import * as migration_20260830_193325 from './20260830_193325';
@@ -24,4 +25,5 @@ export const migrations = [
     down: migration_20261024_090500.down,
     name: '20261024_090500',
   },
+  { ...ramadan, name: "20261230_120000" },
 ];

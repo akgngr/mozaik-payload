@@ -1,6 +1,8 @@
+import { association } from '@/lib/legal'
 import type { Metadata } from "next"
 import React from "react"
-import { Nunito_Sans, Source_Sans_3 } from "next/font/google"
+import "@fontsource-variable/nunito-sans"
+import "@fontsource-variable/source-sans-3"
 import { getPayload } from "@/lib/payload"
 import { Header } from "@/components/Header"
 import { Footer } from "@/components/Footer"
@@ -10,18 +12,6 @@ import { SITE_URL, SITE_NAME, SITE_DESCRIPTION, SITE_LOCALE } from "@/lib/site"
 import "./globals.css"
 
 export const dynamic = "force-dynamic"
-
-const sourceSans = Source_Sans_3({
-  subsets: ["latin", "latin-ext"],
-  variable: "--font-source",
-  display: "swap",
-})
-
-const nunito = Nunito_Sans({
-  subsets: ["latin", "latin-ext"],
-  variable: "--font-nunito",
-  display: "swap",
-})
 
 export async function generateMetadata(): Promise<Metadata> {
   let siteName = SITE_NAME
@@ -92,19 +82,20 @@ export async function generateMetadata(): Promise<Metadata> {
   }
 }
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode
 }) {
-  const organization = organizationSchema()
+  const org = await association()
+  const organization = {...organizationSchema(undefined, org), name:org.organisation}
   const website = websiteSchema()
 
   return (
     <html
       lang="de"
       data-scroll-behavior="smooth"
-      className={`${sourceSans.variable} ${nunito.variable}`}
+
     >
       <body className="font-sans antialiased">
         <script
@@ -116,7 +107,7 @@ export default function RootLayout({
         <div className="mosaic-strip h-1 w-full opacity-70" />
         <Header />
         <main>{children}</main>
-        <NewsletterSection />
+        {process.env.SMTP_HOST && <NewsletterSection />}
         <Footer />
       </body>
     </html>

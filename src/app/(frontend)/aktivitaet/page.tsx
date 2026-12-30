@@ -12,11 +12,11 @@ export const dynamic = 'force-dynamic'
 export const metadata: Metadata = {
   title: 'Aktivitäten & Veranstaltungskalender',
   description:
-    'Aktuelle Termine, Sprachcafés, Kulturfeste, Workshops und Aktivitäten von Mosaik e.V. in Rüsselsheim. Mit 1-Klick-Kalendererinnerung.',
+    'Aktuelle Termine, Sprachcafés, Kulturfeste, Workshops und Aktivitäten von Mosaik Dialog und Kultur e.V. in Rüsselsheim. Mit 1-Klick-Kalendererinnerung.',
   ...staticPageMetadata(
     '/aktivitaet',
     'Aktivitäten & Veranstaltungskalender',
-    'Aktuelle Termine, Sprachcafés, Kulturfeste, Workshops und Aktivitäten von Mosaik e.V. in Rüsselsheim. Mit 1-Klick-Kalendererinnerung.',
+    'Aktuelle Termine, Sprachcafés, Kulturfeste, Workshops und Aktivitäten von Mosaik Dialog und Kultur e.V. in Rüsselsheim. Mit 1-Klick-Kalendererinnerung.',
   ),
 }
 
@@ -44,7 +44,7 @@ const initialDemoEvents: Partial<EventType>[] = [
     title: 'Familien-Kreativnachmittag',
     category: 'youth',
     eventDate: makeCleanEventDate(7, 14, 0),
-    location: 'Mosaik e.V., Bahnhofstraße 20, Rüsselsheim',
+    location: 'Mosaik Dialog und Kultur e.V., Bahnhofstraße 20, Rüsselsheim',
     excerpt:
       'Gemeinsam malen, basteln und spielen für Kinder und Eltern. Ein bunter Nachmittag für die ganze Familie.',
     isHighlight: false,
@@ -64,7 +64,7 @@ const initialDemoEvents: Partial<EventType>[] = [
     title: 'Bewerbungstraining & Lebenslauf-Check für Jugendliche',
     category: 'workshop',
     eventDate: makeCleanEventDate(16, 16, 0),
-    location: 'Mosaik e.V. Seminarraum',
+    location: 'Mosaik Dialog und Kultur e.V. Seminarraum',
     excerpt:
       'Tipps und praktische Übungen für Praktikums- und Ausbildungsplatzbewerbungen mit erfahrenen Mentoren.',
     isHighlight: false,

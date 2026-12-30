@@ -47,3 +47,5 @@ mosaik-mobile-restore-draft/
 .vinext/
 .uv-cache/
 .pnpm-store/
+
+*.sql

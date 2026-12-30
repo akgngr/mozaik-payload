@@ -94,7 +94,7 @@ const run = async () => {
       heroImages: [{ image: slide1.id }, { image: courseImg.id }, { image: youthImg.id }],
       introTitle: 'Wer wir sind',
       introText:
-        'Mosaik Dialog und Kultur ist ein eingetragener gemeinnütziger Verein in Rüsselsheim. Wir bringen Menschen unterschiedlicher Herkunft zusammen und setzen uns für Bildung, Toleranz und ein friedliches Zusammenleben ein.',
+        'Mosaik Dialog und Kultur e.V. ist ein eingetragener gemeinnütziger Verein in Rüsselsheim. Wir bringen Menschen unterschiedlicher Herkunft zusammen und setzen uns für Bildung, Toleranz und ein friedliches Zusammenleben ein.',
       highlightCards: [
         {
           icon: 'course',
@@ -131,10 +131,10 @@ const run = async () => {
   await payload.updateGlobal({
     slug: 'donation',
     data: {
-      heroTitle: 'Mosaik Dialog und Kultur',
+      heroTitle: 'Mosaik Dialog und Kultur e.V.',
       heroSubtitle: 'Gemeinsam für Bildung, Toleranz und Frieden',
       heroText:
-        'Mosaik Dialog und Kultur ist ein eingetragener gemeinnütziger Verein in Rüsselsheim. Wir konzentrieren uns auf Bildung, Jugendprogramme, kulturelles Zusammenleben und Flüchtlingsunterstützung.',
+        'Mosaik Dialog und Kultur e.V. ist ein eingetragener gemeinnütziger Verein in Rüsselsheim. Wir konzentrieren uns auf Bildung, Jugendprogramme, kulturelles Zusammenleben und Flüchtlingsunterstützung.',
       paypalUrl: 'https://paypal.me/mosaikruesselsheim',
       bank: {
         accountHolder: 'MOSAIK DIALOG UND KULTUR E.V.',
@@ -320,7 +320,7 @@ const run = async () => {
       slug: 'impressum',
       title: 'Impressum',
       content: richText([
-        { h2: 'Angaben gemäß § 5 TMG' },
+        { h2: 'Angaben gemäß § 5 DDG' },
         { p: 'Mosaik Dialog und Kultur e.V.' },
         { p: 'Bahnhofstr. 20' },
         { p: '65428 Rüsselsheim' },
@@ -333,7 +333,7 @@ const run = async () => {
         { p: 'Eintragung im Vereinsregister. Registergericht und Registernummer werden ergänzt.' },
         { h3: 'Streitschlichtung' },
         {
-          p: 'Die Europäische Kommission stellt eine Plattform zur Online-Streitbeilegung (OS) bereit: https://ec.europa.eu/consumers/odr/. Wir sind nicht verpflichtet und nicht bereit, an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen.',
+          p: 'Wir sind nicht verpflichtet und nicht bereit, an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen.',
         },
       ]),
     },
