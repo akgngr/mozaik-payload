@@ -313,7 +313,6 @@ export interface Project {
  */
 export interface Subscriber {
   id: number;
-  confirmedAt?: string | null;
   email: string;
   status?: ('active' | 'unsubscribed') | null;
   source?: string | null;
@@ -456,22 +455,6 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'events';
         value: number | Event;
-      } | null)
-    | ({
-        relationTo: 'ramadan-days';
-        value: number | RamadanDay;
-      } | null)
-    | ({
-        relationTo: 'ramadan-events';
-        value: number | RamadanEvent;
-      } | null)
-    | ({
-        relationTo: 'ramadan-gallery';
-        value: number | RamadanGallery;
-      } | null)
-    | ({
-        relationTo: 'iftar-bookings';
-        value: number | IftarBooking;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -638,7 +621,6 @@ export interface ProjectsSelect<T extends boolean = true> {
  * via the `definition` "subscribers_select".
  */
 export interface SubscribersSelect<T extends boolean = true> {
-  confirmedAt?: T;
   email?: T;
   status?: T;
   source?: T;

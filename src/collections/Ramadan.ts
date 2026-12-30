@@ -9,6 +9,7 @@ const access = { read: staff, create: staff, update: staff, delete: staff }
 export const Ramadan: CollectionConfig[] = [
   {
     slug: 'ramadan-days',
+    lockDocuments: false,
     labels: { singular: 'Tagesimpuls', plural: 'Tagesimpulse' },
     admin: { ...admin, defaultColumns: ['title', 'day', 'publishAt', 'published'] },
     access,
@@ -38,6 +39,7 @@ export const Ramadan: CollectionConfig[] = [
   },
   {
     slug: 'ramadan-events',
+    lockDocuments: false,
     labels: { singular: 'Termin', plural: 'Ramadan-Termine' },
     admin: { ...admin, defaultColumns: ['title', 'start', 'capacity', 'closed', 'published'] },
     access,
@@ -66,6 +68,7 @@ export const Ramadan: CollectionConfig[] = [
   },
   {
     slug: 'ramadan-gallery',
+    lockDocuments: false,
     labels: { singular: 'Aufnahme', plural: 'Fotos und Videos' },
     admin,
     access,
@@ -84,6 +87,7 @@ export const Ramadan: CollectionConfig[] = [
   },
   {
     slug: 'iftar-bookings',
+    lockDocuments: false,
     labels: { singular: 'Anmeldung', plural: 'Iftar-Anmeldungen' },
     admin: {
       group: 'Ramadan',

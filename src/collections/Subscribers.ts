@@ -4,7 +4,7 @@ export const Subscribers: CollectionConfig = {
   slug: 'subscribers',
   admin: {
     useAsTitle: 'email',
-    defaultColumns: ['email', 'source', 'status', 'confirmedAt'],
+    defaultColumns: ['email', 'source', 'status', 'createdAt'],
   },
   access: {
     create: () => false,
@@ -13,7 +13,6 @@ export const Subscribers: CollectionConfig = {
     delete: ({ req: { user } }) => Boolean(user),
   },
   fields: [
-    { name: 'confirmedAt', type: 'date', admin: { readOnly: true } },
     {
       name: 'email',
       type: 'email',

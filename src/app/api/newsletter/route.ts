@@ -37,9 +37,9 @@ export async function POST(req: Request) {
     // An older confirmation cannot undo a later unsubscribe.
     if (action === 'subscribe') {
       await payload.db.pool.query(
-        `INSERT INTO subscribers(email,status,source,confirmed_at)
-        VALUES ($1,'active','Website DOI v1',now())
-        ON CONFLICT(email) DO UPDATE SET status='active', source='Website DOI v1', confirmed_at=now(), updated_at=now()
+        `INSERT INTO subscribers(email,status,source)
+        VALUES ($1,'active','Website DOI v1 · ' || to_char(now() AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS"Z"'))
+        ON CONFLICT(email) DO UPDATE SET status='active', source=EXCLUDED.source, updated_at=now()
         WHERE subscribers.updated_at < to_timestamp($2/1000.0)`,
         [sub, issued],
       )

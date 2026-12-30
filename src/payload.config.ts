@@ -18,7 +18,6 @@ import { SiteSettings } from './globals/SiteSettings'
 import { Homepage } from './globals/Homepage'
 import { Donation } from './globals/Donation'
 import { ContactInfo } from './globals/ContactInfo'
-import { migrations } from './migrations'
 import { nodemailerAdapter } from '@payloadcms/email-nodemailer'
 
 const filename = fileURLToPath(import.meta.url)
@@ -42,7 +41,6 @@ export default buildConfig({
     pool: {
       connectionString: process.env.DATABASE_URI || '',
     },
-    prodMigrations: migrations,
   }),
   email: process.env.SMTP_HOST
     ? nodemailerAdapter({

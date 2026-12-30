@@ -38,18 +38,22 @@ WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 
-# Build-time environment variables (with fallbacks for static generation)
-ARG DATABASE_URI="postgresql://postgres:postgres@localhost:5432/mosaik"
-ARG PAYLOAD_SECRET="temporary_build_secret_min_32_characters_123456"
+# Coolify supports build arguments. Prefer BuildKit secrets where available.
+ARG DATABASE_URI
+ARG PAYLOAD_SECRET
 ARG NEXT_PUBLIC_SERVER_URL="https://mosaik-russelsheim.de"
-
-ENV DATABASE_URI=${DATABASE_URI}
-ENV PAYLOAD_SECRET=${PAYLOAD_SECRET}
 ENV NEXT_PUBLIC_SERVER_URL=${NEXT_PUBLIC_SERVER_URL}
 
-# Generate Payload types & importmap if needed, then build Next.js
-RUN pnpm payload generate:importmap || true
-RUN pnpm next build
+# Fail before Next.js starts if the database is unavailable or migration fails.
+RUN --mount=type=secret,id=DATABASE_URI --mount=type=secret,id=PAYLOAD_SECRET <<'BUILD'
+set -eu
+if [ -f /run/secrets/DATABASE_URI ]; then export DATABASE_URI="$(cat /run/secrets/DATABASE_URI)"; fi
+if [ -f /run/secrets/PAYLOAD_SECRET ]; then export PAYLOAD_SECRET="$(cat /run/secrets/PAYLOAD_SECRET)"; fi
+: "${DATABASE_URI:?DATABASE_URI is required during build}"
+: "${PAYLOAD_SECRET:?PAYLOAD_SECRET is required during build}"
+pnpm payload generate:importmap
+pnpm run build
+BUILD
 
 # --- Stage 4: Production Runner ---
 FROM base AS runner
