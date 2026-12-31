@@ -151,6 +151,8 @@ function Wizard({
   const [photo, choose] = useState<string>(saved?.details?.photo ? 'ja' : '')
   const [busy, lock] = useState(false)
   const [error, fail] = useState('')
+  const [thanks, setThanks] = useState('')
+  const [thanksTitle, ...thanksBody] = thanks.split(/\r?\n/)
   const [notice, notify] = useState('')
   const code = useRef('')
   const heading = useRef<HTMLHeadingElement>(null)
@@ -256,6 +258,7 @@ function Wizard({
                 ')',
         )
       }
+      setThanks(r.data.thankYouMessage || '')
       notify(
         cancel
           ? 'Ihre Anmeldung wurde storniert.'
@@ -312,7 +315,7 @@ function Wizard({
   )
   const title =
     mode === 'done'
-      ? 'Vielen Dank!'
+      ? thanksTitle || 'Vielen Dank!'
       : mode === 'manage'
         ? 'Anmeldung verwalten'
         : mode === 'cancel'
@@ -368,7 +371,7 @@ function Wizard({
             style={{ width: (mode === 'new' ? ((i + 1) / titles.length) * 100 : 100) + '%' }}
           />
         </div>
-        <h2 ref={heading} tabIndex={-1}>
+        <h2 className="break-words" ref={heading} tabIndex={-1}>
           {title}
         </h2>
         {mode === 'closed' && (
@@ -393,6 +396,9 @@ function Wizard({
               </>
             )}
           </>
+        )}
+        {mode === 'done' && thanksBody.length > 0 && (
+          <p className="whitespace-pre-line break-words">{thanksBody.join('\n')}</p>
         )}
         {mode === 'done' && <p role="status">{notice}</p>}
         {mode === 'manage' && (

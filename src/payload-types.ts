@@ -395,6 +395,10 @@ export interface RamadanEvent {
   start: string;
   location: string;
   description?: string | null;
+  /**
+   * Erste Zeile als Überschrift, weitere Zeilen als Text. Leer lassen für „Vielen Dank!“. Teilnehmerzahl und E-Mail-Status folgen automatisch.
+   */
+  thankYouMessage?: string | null;
   capacity?: number | null;
   waitlist?: boolean | null;
   ramadanStart?: string | null;
@@ -719,6 +723,7 @@ export interface RamadanEventsSelect<T extends boolean = true> {
   start?: T;
   location?: T;
   description?: T;
+  thankYouMessage?: T;
   capacity?: T;
   waitlist?: T;
   ramadanStart?: T;

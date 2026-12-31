@@ -84,6 +84,15 @@ export const Ramadan: CollectionConfig[] = [
       { name: 'location', label: 'Ort', type: 'text', required: true },
       { name: 'description', label: 'Beschreibung', type: 'textarea' },
       {
+        name: 'thankYouMessage',
+        label: 'Dankesnachricht nach der Anmeldung',
+        type: 'textarea',
+        maxLength: 1500,
+        admin: {
+          description: 'Erste Zeile als Überschrift, weitere Zeilen als Text. Leer lassen für „Vielen Dank!“. Teilnehmerzahl und E-Mail-Status folgen automatisch.',
+        },
+      },
+      {
         name: 'capacity',
         label: 'Iftar-Portionen (sonst leer lassen)',
         type: 'number',

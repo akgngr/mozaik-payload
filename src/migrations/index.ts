@@ -1,3 +1,4 @@
+import * as thanks from "./20270101_020000";
 import * as reflections from "./20270101_010000";
 import * as authColumn from "./20261231_201000";
 import * as wizard from "./20261231_200000";
@@ -36,4 +37,5 @@ export const migrations = [
   { ...wizard, name: "20261231_200000" },
   { ...authColumn, name: "20261231_201000" },
   { ...reflections, name: "20270101_010000" },
+  { ...thanks, name: "20270101_020000" },
 ];
