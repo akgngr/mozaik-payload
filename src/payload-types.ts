@@ -73,6 +73,7 @@ export interface Config {
     projects: Project;
     subscribers: Subscriber;
     events: Event;
+    'ramadan-reflections': RamadanReflection;
     'ramadan-days': RamadanDay;
     'ramadan-events': RamadanEvent;
     'ramadan-gallery': RamadanGallery;
@@ -90,6 +91,7 @@ export interface Config {
     projects: ProjectsSelect<false> | ProjectsSelect<true>;
     subscribers: SubscribersSelect<false> | SubscribersSelect<true>;
     events: EventsSelect<false> | EventsSelect<true>;
+    'ramadan-reflections': RamadanReflectionsSelect<false> | RamadanReflectionsSelect<true>;
     'ramadan-days': RamadanDaysSelect<false> | RamadanDaysSelect<true>;
     'ramadan-events': RamadanEventsSelect<false> | RamadanEventsSelect<true>;
     'ramadan-gallery': RamadanGallerySelect<false> | RamadanGallerySelect<true>;
@@ -334,6 +336,21 @@ export interface Event {
   excerpt?: string | null;
   image?: (number | null) | Media;
   isHighlight?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ramadan-reflections".
+ */
+export interface RamadanReflection {
+  id: number;
+  day: number;
+  title: string;
+  verse: string;
+  sura: string;
+  hadith: string;
+  book: string;
   updatedAt: string;
   createdAt: string;
 }
@@ -660,6 +677,20 @@ export interface EventsSelect<T extends boolean = true> {
   excerpt?: T;
   image?: T;
   isHighlight?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ramadan-reflections_select".
+ */
+export interface RamadanReflectionsSelect<T extends boolean = true> {
+  day?: T;
+  title?: T;
+  verse?: T;
+  sura?: T;
+  hadith?: T;
+  book?: T;
   updatedAt?: T;
   createdAt?: T;
 }

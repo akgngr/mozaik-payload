@@ -2,6 +2,23 @@
 import { useState, useRef, useEffect } from 'react'
 import type { Details, Guest } from '@/lib/iftar'
 import styles from './iftar.module.css'
+function formatText(field: HTMLInputElement | HTMLTextAreaElement, words = false) {
+  const value = field.value
+  const start = field.selectionStart
+  const end = field.selectionEnd
+  const formatted = value
+    .toLocaleLowerCase('de-DE')
+    .replace(/i\u0307/g, 'i')
+    .replace(words ? /(^|[\s’'-])(\p{L})/gu : /(^|[.!?]\s+)([^\p{L}]*)(\p{L})/gu, (part) =>
+      part.toLocaleUpperCase('de-DE'),
+    )
+  if (formatted !== value && start !== null && end !== null) {
+    field.value = formatted
+    field.setSelectionRange(start, end)
+  }
+  return formatted
+}
+
 type EventInfo = {
   id: number
   title: string
@@ -425,7 +442,7 @@ function Wizard({ event, saved, token }: { event: EventInfo; saved?: Saved; toke
                       maxLength={80}
                       autoComplete="name"
                       value={name}
-                      onChange={(e) => setName(e.target.value)}
+                      onChange={(e) => setName(formatText(e.target, true))}
                     />
                   </label>
                 </>
@@ -462,7 +479,7 @@ function Wizard({ event, saved, token }: { event: EventInfo; saved?: Saved; toke
                   <input
                     maxLength={500}
                     value={d.address}
-                    onChange={(e) => patch({ address: e.target.value })}
+                    onChange={(e) => patch({ address: formatText(e.target, true) })}
                   />
                 </label>
               )}
@@ -475,7 +492,7 @@ function Wizard({ event, saved, token }: { event: EventInfo; saved?: Saved; toke
                       maxLength={150}
                       required
                       value={d.source}
-                      onChange={(e) => patch({ source: e.target.value })}
+                      onChange={(e) => patch({ source: formatText(e.target, true) })}
                     />
                   </label>
                 </>
@@ -535,7 +552,7 @@ function Wizard({ event, saved, token }: { event: EventInfo; saved?: Saved; toke
                       required
                       maxLength={80}
                       value={current.name}
-                      onChange={(e) => setGuest({ name: e.target.value })}
+                      onChange={(e) => setGuest({ name: formatText(e.target, true) })}
                     />
                   </label>
                   {current.age !== null && (
@@ -582,12 +599,14 @@ function Wizard({ event, saved, token }: { event: EventInfo; saved?: Saved; toke
                           required
                           maxLength={500}
                           value={d.allergens}
-                          onChange={(e) => patch({ allergens: e.target.value })}
+                          onChange={(e) => patch({ allergens: formatText(e.target) })}
                         />
                       </label>
                       <p className={styles.warn}>
-                        Eine vollständig allergenfreie Zubereitung können wir nicht garantieren. Bitte
-                        informieren Sie sich vor dem Verzehr über die Allergene.
+                        <strong className="block">Ihre Gesundheit liegt uns am Herzen!</strong>
+                        Vielen Dank für Ihren Hinweis. Da wir eine vollständig allergenfreie Zubereitung
+                        nicht garantieren können, bitten wir Sie, sich vor dem Verzehr
+                        eigenverantwortlich über die enthaltenen Allergene zu informieren.
                       </p>
                       <label>
                         <input
@@ -611,7 +630,7 @@ function Wizard({ event, saved, token }: { event: EventInfo; saved?: Saved; toke
                     maxLength={500}
                     value={k === 9 ? d.wish : d.note}
                     onChange={(e) =>
-                      patch(k === 9 ? { wish: e.target.value } : { note: e.target.value })
+                      patch(k === 9 ? { wish: formatText(e.target) } : { note: formatText(e.target) })
                     }
                   />
                 </label>

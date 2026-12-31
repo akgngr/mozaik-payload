@@ -1,3 +1,4 @@
+import { IftarMusic } from '@/components/IftarMusic'
 import { getPayload } from '@/lib/payload'
 import { Impulses } from '@/components/Impulses'
 import { IftarForm } from '@/components/IftarForm'
@@ -31,12 +32,15 @@ export default async function Ramadan() {
             </p>
             <h1 className="my-4 font-serif text-6xl md:text-8xl">Ramadan</h1>
             <p className="mb-7 font-serif text-2xl italic text-amber-100">Vielfalt an einem Tisch</p>
-            <a
-              href="#anmeldung"
-              className="inline-block rounded-full bg-[#f5ce89] px-6 py-3 font-bold text-[#103e45]"
-            >
-              Zum Iftar anmelden ↓
-            </a>
+            <div className="flex flex-wrap items-center gap-3">
+              <a
+                href="#anmeldung"
+                className="inline-block rounded-full bg-[#f5ce89] px-6 py-3 font-bold text-[#103e45]"
+              >
+                Zum Iftar anmelden ↓
+              </a>
+              <IftarMusic />
+            </div>
           </div>
         </div>
       </div>

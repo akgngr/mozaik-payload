@@ -8,9 +8,37 @@ const access = { read: staff, create: staff, update: staff, delete: staff }
 
 export const Ramadan: CollectionConfig[] = [
   {
+    slug: 'ramadan-reflections',
+    lockDocuments: false,
+    labels: { singular: 'Vers und Hadith', plural: 'Koranverse und Hadithe' },
+    admin: {
+      ...admin,
+      pagination: { defaultLimit: 50 },
+      defaultColumns: ['day', 'title', 'verse', 'sura', 'hadith', 'book'],
+    },
+    defaultSort: 'day',
+    access: { read: staff, update: staff, create: () => false, delete: () => false },
+    fields: [
+      {
+        name: 'day',
+        type: 'number',
+        label: 'Ramadantag',
+        required: true,
+        unique: true,
+        admin: { readOnly: true },
+        access: { update: () => false },
+      },
+      title,
+      { name: 'verse', label: 'Koranvers', type: 'textarea', required: true },
+      { name: 'sura', label: 'Sure und Vers', type: 'text', required: true },
+      { name: 'hadith', label: 'Hadith', type: 'textarea', required: true },
+      { name: 'book', label: 'Hadith-Quelle', type: 'text', required: true },
+    ],
+  },
+  {
     slug: 'ramadan-days',
     lockDocuments: false,
-    labels: { singular: 'Tagesimpuls', plural: 'Tagesimpulse' },
+    labels: { singular: 'Tagesimpuls', plural: 'Tagesimpulse (Archiv)' },
     admin: { ...admin, defaultColumns: ['title', 'day', 'publishAt', 'published'] },
     access,
     fields: [

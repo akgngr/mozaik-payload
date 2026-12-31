@@ -1,6 +1,15 @@
-import { impulses } from '@/lib/impulses'
-export function Impulses({ dayIndex }: { dayIndex: number }) {
-  const [title, sura, verse, book, hadith] = impulses[dayIndex]
+import { getPayload } from '@/lib/payload'
+export async function Impulses({ dayIndex }: { dayIndex: number }) {
+  const payload = await getPayload()
+  const { docs } = await payload.find({
+    collection: 'ramadan-reflections',
+    where: { day: { equals: dayIndex + 1 } },
+    limit: 1,
+    depth: 0,
+    overrideAccess: true,
+  })
+  if (!docs[0]) return null
+  const { title, sura, verse, book, hadith } = docs[0]
   return (
     <section
       className="relative mx-auto -mt-7 mb-10 rounded-3xl border border-[#eee5cf] bg-white p-6 shadow-sm md:p-9"

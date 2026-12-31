@@ -5,7 +5,7 @@
 Payload’da Ramadan grubunu açın.
 
 1. Ramadan-Termine içinde tarih, saat, yer ve kontenjanı girip programı yayımlayın. Tek program için yalnızca bir gelecek tarih yayımlayın. Birden fazla tarihte ziyaretçi programı seçer. Closed yeni kayıtları durdurur. Değişiklik için son tarih isteğe bağlıdır.
-2. Ramazan başlangıcını girin. Sayfadaki 29 Almanca ayet ve hadis özeti kaynaklarıyla src/lib/impulses.ts içinde yer alır. Yayından önce anlam ve kaynakları kontrol edin. Tagesimpulse içeriği ayrıca yönetilebilir. Galeri artık sayfada gösterilmez.
+2. Ramazan başlangıcını girin. Sayfadaki 29 Almanca ayet ve hadis özeti kaynaklarıyla src/lib/impulses.ts içinde yer alır. Yayından önce anlam ve kaynakları kontrol edin. Günlük metin ve kaynakları Koranverse und Hadithe tablosundan düzenleyin. Eski Tagesimpulse kayıtları arşivdedir. Galeri artık sayfada gösterilmez.
 3. Her kişi bir yer kullanır. Bir kayıt en fazla 10 kişiliktir. Bekleme listesi açıksa dolulukta listeye katılım sunulur. Grup için yer açıldığında bildirim gönderilir. Yer ayrılmaz, katılımcı kişisel bağlantıdan onaylamalıdır.
 4. Iftar-Anmeldungen listesinden /ramadan/team ekranına geçin. Yönetici oturumu gerekir. Excel dosyalarını koruyun. Sağlık verileri ve çocuk bilgileri dahil gereksiz kayıtları ve dışa aktarımları etkinlikten sonra silin.
 
