@@ -8,7 +8,7 @@ export async function report(headers: Headers, id: number) {
   const { rows: events } = await payload.db.pool.query(
     'SELECT id,title,start,capacity FROM ramadan_events WHERE capacity>0 ORDER BY start DESC',
   )
-  const event = events.find((e) => e.id === id) ?? events[0]
+  const event = id ? events.find((e) => e.id === id) : events[0]
   if (!event) return { events, event, sheets: [], used: 0 }
   const { rows } = await payload.db.pool.query(
     `SELECT first_name,last_name,email,phone,portions,details,state,code FROM iftar_bookings WHERE event_id=$1 ORDER BY last_name,first_name`,
