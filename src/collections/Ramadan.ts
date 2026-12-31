@@ -49,7 +49,13 @@ export const Ramadan: CollectionConfig[] = [
         label: 'Sichtbar ab',
         type: 'date',
         required: true,
-        admin: { date: { pickerAppearance: 'dayAndTime' } },
+        admin: {
+          date: {
+            pickerAppearance: 'dayAndTime',
+            displayFormat: 'dd.MM.yyyy HH:mm',
+            timeFormat: 'HH:mm',
+          },
+        },
       },
       {
         name: 'day',
@@ -79,7 +85,13 @@ export const Ramadan: CollectionConfig[] = [
         label: 'Beginn',
         type: 'date',
         required: true,
-        admin: { date: { pickerAppearance: 'dayAndTime' } },
+        admin: {
+          date: {
+            pickerAppearance: 'dayAndTime',
+            displayFormat: 'dd.MM.yyyy HH:mm',
+            timeFormat: 'HH:mm',
+          },
+        },
       },
       { name: 'location', label: 'Ort', type: 'text', required: true },
       { name: 'description', label: 'Beschreibung', type: 'textarea' },
@@ -89,7 +101,8 @@ export const Ramadan: CollectionConfig[] = [
         type: 'textarea',
         maxLength: 1500,
         admin: {
-          description: 'Erste Zeile als Überschrift, weitere Zeilen als Text. Leer lassen für „Vielen Dank!“. Teilnehmerzahl und E-Mail-Status folgen automatisch.',
+          description:
+            'Erste Zeile als Überschrift, weitere Zeilen als Text. Leer lassen für „Vielen Dank!“. Teilnehmerzahl und E-Mail-Status folgen automatisch.',
         },
       },
       {
@@ -98,7 +111,8 @@ export const Ramadan: CollectionConfig[] = [
         type: 'checkbox',
         defaultValue: false,
         admin: {
-          description: 'Bei jeder neuen bestätigten Anmeldung erhält die Kontaktadresse der Website eine Nachricht. Auch beim Nachrücken von der Warteliste.',
+          description:
+            'Bei jeder neuen bestätigten Anmeldung erhält die Kontaktadresse der Website eine Nachricht. Auch beim Nachrücken von der Warteliste.',
         },
       },
       {
@@ -125,7 +139,13 @@ export const Ramadan: CollectionConfig[] = [
         name: 'changeUntil',
         type: 'date',
         label: 'Änderungen und Stornierungen bis (leer = Beginn)',
-        admin: { date: { pickerAppearance: 'dayAndTime' } },
+        admin: {
+          date: {
+            pickerAppearance: 'dayAndTime',
+            displayFormat: 'dd.MM.yyyy HH:mm',
+            timeFormat: 'HH:mm',
+          },
+        },
       },
       { name: 'closed', label: 'Anmeldung schließen', type: 'checkbox', defaultValue: false },
     ],

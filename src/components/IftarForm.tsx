@@ -53,6 +53,8 @@ const blank: Details = {
   note: '',
   photo: false,
 }
+const eventTitle = (title: string) =>
+  /^erstetag$/i.test(title.trim()) ? 'Dialog-Iftar 2027' : title
 const date = (v: string) =>
   new Date(v).toLocaleString('de-DE', {
     timeZone: 'Europe/Berlin',
@@ -60,6 +62,7 @@ const date = (v: string) =>
     day: 'numeric',
     month: 'long',
     year: 'numeric',
+    hourCycle: 'h23',
     hour: '2-digit',
     minute: '2-digit',
   })
@@ -85,7 +88,7 @@ export function IftarForm({ events, siteKey }: { events: EventInfo[]; siteKey?: 
           >
             {events.map((event, j) => (
               <option key={event.id} value={j}>
-                {date(event.start)} · {event.title}
+                {date(event.start)} · {eventTitle(event.title)}
               </option>
             ))}
           </select>
@@ -367,7 +370,7 @@ function Wizard({
       <aside>
         <div>
           <small>ABEND DER BEGEGNUNG</small>
-          <h2>{event.title}</h2>
+          <h2>{eventTitle(event.title)}</h2>
           <em>Vielfalt an einem Tisch</em>
           <p>
             {date(event.start)} Uhr
