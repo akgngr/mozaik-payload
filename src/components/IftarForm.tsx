@@ -190,6 +190,10 @@ function Wizard({ event, saved, token }: { event: EventInfo; saved?: Saved; toke
         portions: count,
       })
       if (!r.ok) {
+        if (r.status === 403)
+          return fail(
+            'Zugriff verweigert (403). Bitte öffnen Sie https://mosaik-russelsheim.de/ramadan direkt im Browser.',
+          )
         if (r.data.reason === 'duplicate')
           return fail(
             'Diese E-Mail-Adresse ist bereits angemeldet. Bitte nutzen Sie Ihren persönlichen Link.',
@@ -210,7 +214,9 @@ function Wizard({ event, saved, token }: { event: EventInfo; saved?: Saved; toke
         return fail(
           r.status === 400
             ? 'Bitte prüfen Sie Ihre Angaben und Einwilligungen.'
-            : 'Keine Bestätigung. Bitte erneut versuchen.',
+            : 'Keine Bestätigung. Bitte erneut versuchen. (' +
+                [r.status, r.data.ref].filter(Boolean).join(' · ') +
+                ')',
         )
       }
       notify(

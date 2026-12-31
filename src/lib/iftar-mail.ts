@@ -1,3 +1,4 @@
+import { iftarOrigin } from './iftar-origin'
 import type { Payload } from 'payload'
 import { sendMailjetEmail } from './mailjet'
 import { SITE_NAME, SITE_URL, SITE_CONTACT } from './site'
@@ -61,7 +62,7 @@ export async function deliver(payload: Payload, code: string) {
       'Personen einschließlich Kinder: ' + ticket.portions,
       'Buchungscode: ' + ticket.code,
       'Anmeldung verwalten, Personenzahl ändern oder stornieren:\n' +
-        SITE_URL +
+        iftarOrigin(SITE_URL) +
         '/ramadan/anmeldung#' +
         ticket.manage_key,
       'Änderungen bis ' +

@@ -1,19 +1,18 @@
+import { acceptsIftarRequest } from '@/lib/iftar-origin'
 import { deliver } from '@/lib/iftar-mail'
 import { getPayload } from '@/lib/payload'
 import { reserve, isKey } from '@/lib/iftar'
 import { SITE_URL } from '@/lib/site'
 
 export async function POST(request: Request) {
-  if (
-    request.headers.get('origin') !== SITE_URL ||
-    request.headers.get('content-type') !== 'application/json'
-  )
-    return new Response(null, { status: 403 })
+  if (!acceptsIftarRequest(request.headers, SITE_URL)) {
+    return Response.json({ reason: 'origin' }, { status: 403 })
+  }
   const b = await request.json().catch(() => null)
   if (!b) return new Response(null, { status: 400 })
-  const payload = await getPayload()
   const headers = { 'Cache-Control': 'private, no-store' }
   try {
+    const payload = await getPayload()
     let code = b.code
     if (['view', 'update', 'cancel'].includes(b.action)) {
       if (!isKey(b.key)) return new Response(null, { status: 400 })
@@ -44,7 +43,10 @@ export async function POST(request: Request) {
       (result.status === 201 || (result.status === 200 && b.action === 'update')) &&
       (await deliver(payload, code))
     return Response.json({ ...result, sent }, { status: result.status, headers })
-  } catch {
-    return new Response(null, { status: 503 })
+  } catch (error) {
+    const ref = crypto.randomUUID().slice(0, 8)
+    const code = error instanceof Error && 'code' in error ? String(error.code) : ''
+    console.error('Iftar request failed', ref, /^[A-Z0-9_]{5,24}$/.test(code) ? code : 'unknown')
+    return Response.json({ ref }, { status: 503, headers })
   }
 }
