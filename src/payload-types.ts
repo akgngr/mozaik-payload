@@ -379,6 +379,9 @@ export interface RamadanEvent {
   location: string;
   description?: string | null;
   capacity?: number | null;
+  waitlist?: boolean | null;
+  ramadanStart?: string | null;
+  changeUntil?: string | null;
   closed?: boolean | null;
   updatedAt: string;
   createdAt: string;
@@ -403,10 +406,22 @@ export interface RamadanGallery {
 export interface IftarBooking {
   id: number;
   event: number | RamadanEvent;
+  state?: string | null;
+  details?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
   firstName?: string | null;
   lastName?: string | null;
   email?: string | null;
   phone?: string | null;
+  contactAcceptedAt?: string | null;
+  confirmationSentAt?: string | null;
   code: string;
   portions: number;
   updatedAt: string;
@@ -674,6 +689,9 @@ export interface RamadanEventsSelect<T extends boolean = true> {
   location?: T;
   description?: T;
   capacity?: T;
+  waitlist?: T;
+  ramadanStart?: T;
+  changeUntil?: T;
   closed?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -696,10 +714,14 @@ export interface RamadanGallerySelect<T extends boolean = true> {
  */
 export interface IftarBookingsSelect<T extends boolean = true> {
   event?: T;
+  state?: T;
+  details?: T;
   firstName?: T;
   lastName?: T;
   email?: T;
   phone?: T;
+  contactAcceptedAt?: T;
+  confirmationSentAt?: T;
   code?: T;
   portions?: T;
   updatedAt?: T;

@@ -1,3 +1,6 @@
+import * as authColumn from "./20261231_201000";
+import * as wizard from "./20261231_200000";
+import * as consent from "./20261230_170000";
 import * as contacts from "./20261230_160000";
 import * as ramadan from "./20261230_120000";
 import * as migration_20260712_195239 from './20260712_195239';
@@ -28,4 +31,7 @@ export const migrations = [
   },
   { ...ramadan, name: "20261230_120000" },
   { ...contacts, name: "20261230_160000" },
+  { ...consent, name: "20261230_170000" },
+  { ...wizard, name: "20261231_200000" },
+  { ...authColumn, name: "20261231_201000" },
 ];

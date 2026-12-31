@@ -3,12 +3,24 @@ import assert from 'node:assert/strict'
 import pg from 'pg'
 import { reserve as book } from '../src/lib/iftar.ts'
 
-const contact = {
+const details = {
   firstName: 'Ömer',
   lastName: 'Şen',
   email: 'test@example.invalid',
   phone: '+49 123 456789',
 }
+const party = {
+  source: 'Test',
+  address: '',
+  allergy: '',
+  food: 'nein',
+  photo: false,
+  allergens: '',
+  wish: '',
+  note: '',
+  guests: [],
+}
+const contact = { ...details, accepted: true, details: party }
 const reserve = (...args) => book(...args, contact)
 test(
   'Postgres | parallel bookings, retry, input validation, closure',
@@ -26,6 +38,9 @@ test(
         assert.equal((await reserve(pool, id, n, crypto.randomUUID())).status, 400)
       for (const bad of [
         null,
+        details,
+        { ...contact, accepted: false },
+        { ...contact, accepted: 'true' },
         { ...contact, email: 'bad' },
         { ...contact, firstName: ' ' },
         { ...contact, phone: 'bad' },
@@ -33,7 +48,13 @@ test(
         assert.equal((await book(pool, id, 1, crypto.randomUUID(), bad)).status, 400)
       }
       const groups = await Promise.all(
-        Array.from({ length: 25 }, () => reserve(pool, id, 2, crypto.randomUUID())),
+        Array.from({ length: 25 }, () =>
+          book(pool, id, 2, crypto.randomUUID(), {
+            ...contact,
+            email: crypto.randomUUID() + '@example.invalid',
+            details: { ...party, guests: [{ name: 'Test', age: 5 }] },
+          }),
+        ),
       )
       assert.equal(groups.filter((g) => g.status === 201).length, 2)
       assert.equal(groups.filter((g) => g.status === 409).length, 23)
@@ -41,10 +62,10 @@ test(
       assert.equal((await reserve(pool, id, 1, code)).remaining, 0)
       assert.equal((await reserve(pool, id, 1, code)).status, 200)
       const stored = await pool.query(
-        'SELECT first_name AS "firstName",last_name AS "lastName",email,phone FROM iftar_bookings WHERE code=$1',
+        'SELECT first_name AS "firstName",last_name AS "lastName",email,phone FROM iftar_bookings WHERE code=$1 AND contact_accepted_at IS NOT NULL',
         [code],
       )
-      assert.deepEqual(stored.rows, [contact])
+      assert.deepEqual(stored.rows, [details])
       assert.equal((await reserve(pool, id, 1, crypto.randomUUID())).status, 409)
       assert.equal(
         (
@@ -54,6 +75,26 @@ test(
         ).rows[0].count,
         5,
       )
+      await pool.query('UPDATE ramadan_events SET waitlist=true WHERE id=$1', [id])
+      const next = crypto.randomUUID()
+      const guest = { ...contact, email: 'waiting@example.invalid' }
+      assert.equal((await book(pool, id, 1, next, guest, 'wait')).state, 'waiting')
+      const getKey = async (value) =>
+        (await pool.query('SELECT manage_key FROM iftar_bookings WHERE code=$1', [value])).rows[0]
+          .manage_key
+      const key = await getKey(code)
+      const other = await getKey(next)
+      const claim = () => book(pool, id, 1, next, guest, 'update', other, 1)
+      assert.equal((await claim()).status, 409)
+      assert.equal((await book(pool, id, 1, code, contact, 'cancel', key, 1)).state, 'cancelled')
+      assert.equal((await claim()).state, 'confirmed')
+      assert.equal((await claim()).reason, 'stale')
+      const pair = { ...guest, details: { ...party, guests: [{ name: 'Test', age: 5 }] } }
+      const grow = () => book(pool, id, 2, next, pair, 'update', other, 2)
+      assert.equal((await grow()).status, 409)
+      await pool.query('UPDATE ramadan_events SET capacity=6 WHERE id=$1', [id])
+      assert.equal((await grow()).remaining, 0)
+      assert.equal((await book(pool, id, 1, next, guest, 'update', other, 3)).remaining, 1)
       await pool.query('UPDATE ramadan_events SET closed=true, capacity=10 WHERE id=$1', [id])
       assert.equal((await reserve(pool, id, 1, crypto.randomUUID())).status, 409)
     } finally {

@@ -1,0 +1,178 @@
+.card {
+  display: grid;
+  grid-template-columns: 55% 45%;
+  border-radius: 26px;
+  overflow: hidden;
+  background: white;
+  color: #153e42;
+  box-shadow: 0 16px 55px #4e482616;
+  border: 1px solid #e8e4da;
+  font:
+    16px/1.5 system-ui,
+    sans-serif;
+  overflow-wrap: anywhere;
+}
+.card aside {
+  min-height: 540px;
+  background:
+    linear-gradient(transparent 23%, #190e0799 62%, #1a0c04fa),
+    url(/iftar.png) 88% center/cover;
+  display: flex;
+  align-items: end;
+  text-align: center;
+  color: #fff;
+}
+.card aside div {
+  width: 100%;
+  padding: 80px 18px 26px;
+}
+.card aside small {
+  letter-spacing: 3px;
+  color: #f8d69c;
+}
+.card aside em {
+  font: italic 25px Georgia;
+  color: #f5ce89;
+}
+.card h2 {
+  font:
+    normal clamp(29px, 3vw, 37px)/1.12 Georgia,
+    serif;
+  margin: 26px 0 14px;
+  outline: none;
+}
+.card section {
+  align-self: center;
+  min-width: 0;
+  padding: 32px;
+}
+.card p {
+  margin: 12px 0;
+}
+.card label {
+  display: block;
+  font-weight: 550;
+  margin: 16px 0 8px;
+}
+.card input:not([type='checkbox'], [type='radio']),
+.card select,
+.card textarea,
+.pair label {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  border: 1px solid #bfceca;
+  border-radius: 10px;
+  padding: 12px;
+  font: 400 18px system-ui;
+  color: inherit;
+  background: white;
+}
+.card input[type='checkbox'],
+.card input[type='radio'] {
+  width: 19px;
+  height: 19px;
+  vertical-align: middle;
+  accent-color: #086c57;
+  margin-right: 6px;
+}
+.card button {
+  border-radius: 11px;
+  background: #086c57;
+  color: white;
+  font-weight: 600;
+  padding: 14px 20px;
+  cursor: pointer;
+}
+.card button:hover {
+  background: #065544;
+}
+.card button:disabled {
+  opacity: 0.45;
+}
+.card button.secondary {
+  background: white;
+  color: #18584e;
+  border: 1px solid #b9cfca;
+}
+.card nav,
+.pair,
+.row,
+.counter {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+}
+.card nav {
+  margin-top: 26px;
+}
+.card nav button:last-child {
+  flex: 1;
+}
+.pair label:has(:checked),
+.note {
+  background: #edf7ef;
+  color: #115f47;
+}
+.note,
+.warn {
+  border-left: 3px solid #16856d;
+  padding: 12px;
+  font-size: 15px;
+}
+.warn {
+  background: #fff5d9;
+  color: #67450e;
+  border-color: #d69930;
+}
+.row {
+  border-bottom: 1px solid #e4ece9;
+  padding: 12px 0;
+}
+.counter button {
+  width: 42px;
+  height: 42px;
+  font-size: 23px;
+  padding: 0;
+}
+@media (max-width: 760px) {
+  .card {
+    display: block;
+    border-radius: 18px;
+  }
+  .card aside {
+    min-height: 0;
+    background: #103e45;
+  }
+  .card aside div {
+    padding: 14px;
+  }
+  .card aside small,
+  .card aside em {
+    display: none;
+  }
+  .card aside h2,
+  .card aside p {
+    margin: 4px 0;
+  }
+  .card section {
+    padding: 20px;
+  }
+  .card h2 {
+    font-size: 26px;
+    margin: 16px 0 10px;
+  }
+  .card nav {
+    margin-top: 16px;
+  }
+  .card nav button {
+    padding: 12px;
+  }
+  .card:focus-within aside {
+    display: none;
+  }
+  .counter {
+    gap: 6px;
+  }
+}

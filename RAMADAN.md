@@ -2,12 +2,12 @@
 
 ## Yönetim
 
-Payload yönetim panelinde Ramadan grubunu açın.
+Payload’da Ramadan grubunu açın.
 
-1. **Tagesimpulse** bölümünde her gün için bir kayıt oluşturun. Gün numarasını, başlığı, kaynaklarıyla birlikte ayet ve hadisi, zengin metin makaleyi ve yayın zamanını belirtin. Published seçili olsa bile yayın saati gelmeden içerik gösterilmez. Yönetim tarayıcısının saat dilimini kontrol edin. Sitedeki tarihler Berlin saatidir. Son 30 yazı listelenir.
-2. **Ramadan-Termine** içinde her program için yeni kayıt açın. Başlangıç, yer ve açıklamayı girin. İftarsa porsiyon sayısını tam sayı olarak yazın. Boş bırakırsanız etkinlik kayıtsız gösterilir. Published ile yayına alın. Anmeldung schließen ile erken kapatın. Başlangıçta program otomatik olarak gelecek programlar listesinden çıkar. Geçmiş program kaydını başka bir iftar için kullanmayın.
-3. **Iftar-Anmeldungen** bölümünde etkinlik filtresiyle kod ve porsiyonları görün. Bir başvuruda çocuklar dahil 1–10 kişi bulunabilir. Toplam porsiyon sayısı esas alınır. Kodu girişte kontrol edin. İptalde ilgili kaydı silmek yer açar. Kapasiteyi mevcut toplamın altına düşürmeyin. Etkinlik mutabakatı sonunda kayıtları silin. Bu adım manueldir. Grup sorumlusunun adı, soyadı ve e-posta adresi zorunlu, telefonu isteğe bağlıdır. Eski kayıtlarda iletişim alanları boştur. Kişi başına tek kayıt veya otomatik kötüye kullanım engeli yoktur.
-4. **Fotos und Videos** bölümünde etkinliği ve medyayı seçip açıklama ekleyin. MP4 ve WebM desteklenir. Medya kitaplığı herkese açıktır. Yüklemeden önce yayın izinlerini ve çocuklar için veli onayını belgeleyin, konum verilerini temizleyin. İzin geri çekilirse galeri kaydıyla birlikte asıl dosyayı ve kopyalarını da kaldırın.
+1. Ramadan-Termine içinde tarih, saat, yer ve kontenjanı girip programı yayımlayın. Tek program için yalnızca bir gelecek tarih yayımlayın. Birden fazla tarihte ziyaretçi programı seçer. Closed yeni kayıtları durdurur. Değişiklik için son tarih isteğe bağlıdır.
+2. Ramazan başlangıcını girin. Sayfadaki 29 Almanca ayet ve hadis özeti kaynaklarıyla src/lib/impulses.ts içinde yer alır. Yayından önce anlam ve kaynakları kontrol edin. Tagesimpulse içeriği ayrıca yönetilebilir. Galeri artık sayfada gösterilmez.
+3. Her kişi bir yer kullanır. Bir kayıt en fazla 10 kişiliktir. Bekleme listesi açıksa dolulukta listeye katılım sunulur. Grup için yer açıldığında bildirim gönderilir. Yer ayrılmaz, katılımcı kişisel bağlantıdan onaylamalıdır.
+4. Iftar-Anmeldungen listesinden /ramadan/team ekranına geçin. Yönetici oturumu gerekir. Excel dosyalarını koruyun. Sağlık verileri ve çocuk bilgileri dahil gereksiz kayıtları ve dışa aktarımları etkinlikten sonra silin.
 
 ## Yayın
 
@@ -29,3 +29,11 @@ Payload yönetim panelinde Ramadan grubunu açın.
 `pnpm build` önce `payload migrate` çalıştırır. Başarılı olursa Next.js derlenir. Uygulama açılışında otomatik migration çalışmaz. DATABASE_URI ve PAYLOAD_SECRET değerleri derleme ve çalışma ortamında bulunmalıdır. Compose bunları BuildKit secret olarak kullanır. Dockerfile doğrudan Coolify build argümanlarını da destekler. Veritabanına ağ erişimi, yeni tablolar için şemada CREATE ve media için REFERENCES yetkisi gerekir. Aynı veritabanına eşzamanlı dağıtım yapmayın. Önbellekten tamamen dönen Docker katmanı yeniden çalışmaz. Yeni bir veritabanına geçerken önbelleksiz derleyin. Derleme daha sonra başarısız olsa bile uygulanmış migration geri alınmaz.
 
 Yeni Ramadan koleksiyonlarında eşzamanlı editör kilidi kapalıdır. Aynı kaydı aynı anda iki editör düzenlememelidir. İftar kapasitesi PostgreSQL satır kilidiyle korunur.
+
+## İftar e-postası
+
+Kayıt sırasında işaretsiz gelen iletişim kutusu zorunludur. Yalnızca seçilen iftara ait kayıt onayı ve organizasyon bilgilerini kapsar. Bülten aboneliği oluşturulmaz. Etkinlik açıklamasına yazdığınız bilgiler tarih, adres, kişi sayısı ve kodla birlikte tek e-postada gönderilir. Güncelleme yeni onay gönderir. Kişisel bağlantı kayıt bilgilerine erişim verir, paylaşmayın. Sürekli çalışan üretim Node süreci dakikada bir kuyruğu denetler. Berlin saatine göre etkinliğe 3 ve 1 gün kala hatırlatma gönderilir. Süreç kapalıyken kaçırılan günler sonradan gönderilmez.
+
+Mailjet API anahtarları tanımlıysa Mailjet, aksi halde SMTP kullanılır. Gönderen adresini SMTP_FROM_ADDRESS ile doğrulanmış bir adres olarak ayarlayın. Iftar-Anmeldungen listesinde izin zamanı ve gönderim zamanı ayrı gösterilir. İzin olup gönderim zamanı boşsa teslimi kontrol edin ve gerekirse ilgili kişiye ayrıca ulaşın. Posta hizmeti aksarsa rezervasyon korunur. Gönderim zamanı sağlayıcının kabulünü gösterir, gelen kutusuna teslimi garanti etmez.
+
+Eski şemalarda Payload giriş sorgusu users.reset_password_requested_at sütununu gerektirir. Geçiş bu sütunu eklemeye çalışır. Yetki uyarısı alınırsa tablo sahibi olarak `ALTER TABLE users ADD COLUMN IF NOT EXISTS reset_password_requested_at timestamptz;` uygulayın.
