@@ -161,7 +161,6 @@ function Wizard({
   )
   const patch = (p: Partial<Details>) => update({ ...d, ...p })
   const [accepted, accept] = useState(false)
-  const [photo, choose] = useState<string>(saved?.details?.photo ? 'ja' : '')
   const [busy, lock] = useState(false)
   const [error, fail] = useState('')
   const [thanks, setThanks] = useState('')
@@ -211,7 +210,7 @@ function Wizard({
     patch({ guests: guests.map((g, j) => (j === i - 6 ? { ...g, ...change } : g)) })
   }
   async function save(cancel = false) {
-    if (busy || (!cancel && photo !== 'ja') || (siteKey && !captcha)) return
+    if (busy || (!cancel && !accepted) || (siteKey && !captcha)) return
     lock(true)
     fail('')
     try {
@@ -223,7 +222,7 @@ function Wizard({
         phone,
         email,
         accepted,
-        details: { ...d, photo: photo === 'ja' },
+        details: { ...d, photo: !cancel },
       }
       const r = await post({
         action: cancel ? 'cancel' : saved ? 'update' : waiting ? 'wait' : 'book',
@@ -505,8 +504,7 @@ function Wizard({
                 return fail('Für Ihre Gruppe sind leider nicht genügend Plätze frei.')
               if (k === -1 && (!current.name.trim() || current.age === -1))
                 return fail('Bitte prüfen Sie Name und Alter.')
-              if (k === 11) void save()
-              else go(i + 1)
+              if (k < 11) go(i + 1)
             }}
           >
             <div key={i}>
@@ -713,21 +711,8 @@ function Wizard({
                   />
                 </label>
               )}
-              {k === 11 && (
+              {k === 10 && (
                 <>
-                  <p>
-                    Darf Mosaik Fotos und Videos Ihrer Gruppe aufnehmen und auf seinen
-                    Social-Media-Kanälen veröffentlichen?
-                  </p>
-                  <p>
-                    Nur mit Einverständnis aller Beteiligten, bei Kindern auch der Sorgeberechtigten. Die
-                    Einwilligung ist für die Online-Anmeldung erforderlich und jederzeit widerrufbar. Bei
-                    „Nein“ wird der Vorgang abgebrochen.
-                  </p>
-                  {options(photo, (value) => {
-                    choose(value)
-                    if (value === 'nein') go(0, 'declined')
-                  })}
                   <label>
                     <input
                       type="checkbox"
@@ -741,7 +726,37 @@ function Wizard({
                   <a href="/datenschutzerklarung" target="_blank" rel="noopener" className="underline">
                     Datenschutz
                   </a>
+                </>
+              )}
+              {k === 11 && (
+                <>
                   {siteKey && <IftarCaptcha key={attempt} siteKey={siteKey} onToken={setCaptcha} />}
+                  <p>
+                    Sind Sie und alle angemeldeten Personen damit einverstanden, dass Mosaik Dialog und
+                    Kultur e. V. Fotos und Videos von Ihnen beim Iftarabend aufnimmt und auf seinen
+                    Social-Media-Kanälen veröffentlicht?
+                  </p>
+                  <p>
+                    Bitte stimmen Sie nur mit dem Einverständnis aller Beteiligten zu, bei Kindern auch
+                    mit dem der Sorgeberechtigten.
+                  </p>
+                  <div className={styles.pair}>
+                    <button
+                      type="button"
+                      disabled={busy || !accepted || (!!siteKey && !captcha)}
+                      onClick={() => void save()}
+                    >
+                      {busy ? 'Bitte warten …' : 'Ja'}
+                    </button>
+                    <button
+                      type="button"
+                      className={styles.secondary}
+                      disabled={busy}
+                      onClick={() => go(0, 'declined')}
+                    >
+                      Nein
+                    </button>
+                  </div>
                 </>
               )}
             </div>
@@ -756,17 +771,11 @@ function Wizard({
                   {!i ? 'Abbrechen' : k === 6 ? 'Ändern' : 'Zurück'}
                 </button>
               )}
-              <button disabled={busy || (k === 11 && !!siteKey && !captcha)} type="submit">
-                {busy
-                  ? 'Bitte warten …'
-                  : k !== 11
-                    ? 'Weiter'
-                    : waiting
-                      ? 'Auf die Warteliste'
-                      : credit
-                        ? 'Änderungen speichern'
-                        : 'Anmeldung abschließen'}
-              </button>
+              {k !== 11 && (
+                <button type="submit" disabled={busy}>
+                  Weiter
+                </button>
+              )}
             </nav>
             {k === 11 && (
               <button type="button" className={styles.secondary} disabled={busy} onClick={() => go(0)}>
