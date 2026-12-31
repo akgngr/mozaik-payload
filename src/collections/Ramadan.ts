@@ -93,6 +93,15 @@ export const Ramadan: CollectionConfig[] = [
         },
       },
       {
+        name: 'notifyOnBooking',
+        label: 'Bei neuer Anmeldung per E-Mail benachrichtigen',
+        type: 'checkbox',
+        defaultValue: false,
+        admin: {
+          description: 'Bei jeder neuen bestätigten Anmeldung erhält die Kontaktadresse der Website eine Nachricht. Auch beim Nachrücken von der Warteliste.',
+        },
+      },
+      {
         name: 'capacity',
         label: 'Iftar-Portionen (sonst leer lassen)',
         type: 'number',

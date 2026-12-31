@@ -399,6 +399,10 @@ export interface RamadanEvent {
    * Erste Zeile als Überschrift, weitere Zeilen als Text. Leer lassen für „Vielen Dank!“. Teilnehmerzahl und E-Mail-Status folgen automatisch.
    */
   thankYouMessage?: string | null;
+  /**
+   * Bei jeder neuen bestätigten Anmeldung erhält die Kontaktadresse der Website eine Nachricht. Auch beim Nachrücken von der Warteliste.
+   */
+  notifyOnBooking?: boolean | null;
   capacity?: number | null;
   waitlist?: boolean | null;
   ramadanStart?: string | null;
@@ -724,6 +728,7 @@ export interface RamadanEventsSelect<T extends boolean = true> {
   location?: T;
   description?: T;
   thankYouMessage?: T;
+  notifyOnBooking?: T;
   capacity?: T;
   waitlist?: T;
   ramadanStart?: T;

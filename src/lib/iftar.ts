@@ -175,6 +175,9 @@ export async function reserve(
         [...values, id, code],
       )
     }
+    if (e.notify_on_booking && !waiting && !credit) {
+      await db.query('UPDATE iftar_bookings SET admin_mail_after=now() WHERE code=$1', [code])
+    }
     await db.query('COMMIT')
     committed = true
     return {

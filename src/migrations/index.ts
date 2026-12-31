@@ -1,3 +1,4 @@
+import * as notifications from "./20270101_030000";
 import * as thanks from "./20270101_020000";
 import * as reflections from "./20270101_010000";
 import * as authColumn from "./20261231_201000";
@@ -38,4 +39,5 @@ export const migrations = [
   { ...authColumn, name: "20261231_201000" },
   { ...reflections, name: "20270101_010000" },
   { ...thanks, name: "20270101_020000" },
+  { ...notifications, name: "20270101_030000" },
 ];

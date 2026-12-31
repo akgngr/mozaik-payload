@@ -1,3 +1,4 @@
+import { association } from './legal'
 import { iftarOrigin } from './iftar-origin'
 import type { Payload } from 'payload'
 import { sendMailjetEmail } from './mailjet'
@@ -74,22 +75,7 @@ export async function deliver(payload: Payload, code: string) {
     ]
       .filter(Boolean)
       .join('\n\n')
-    const { MAILJET_API_KEY: apiKey, MAILJET_API_SECRET: apiSecret } = process.env
-    if (apiKey && apiSecret) {
-      await sendMailjetEmail({
-        apiKey,
-        apiSecret,
-        fromAddress: process.env.SMTP_FROM_ADDRESS || 'info@mosaik-ruesselsheim.de',
-        fromName: process.env.SMTP_FROM_NAME || SITE_NAME,
-        replyTo: process.env.SMTP_TO_ADDRESS || SITE_CONTACT.email,
-        replyToName: SITE_NAME,
-        to: ticket.email,
-        subject,
-        text,
-      })
-    } else if (process.env.SMTP_HOST) {
-      await payload.sendEmail({ to: ticket.email, subject, text })
-    } else return false
+    await send(payload, ticket.email, subject, text)
     const mark =
       kind === 'three_sent'
         ? 'three_sent=$3'
@@ -109,7 +95,71 @@ export async function deliver(payload: Payload, code: string) {
   }
 }
 
+async function send(payload: Payload, to: string, subject: string, text: string) {
+  const { MAILJET_API_KEY: apiKey, MAILJET_API_SECRET: apiSecret } = process.env
+  if (apiKey && apiSecret) {
+    await sendMailjetEmail({
+      apiKey,
+      apiSecret,
+      fromAddress: process.env.SMTP_FROM_ADDRESS || 'info@mosaik-ruesselsheim.de',
+      fromName: process.env.SMTP_FROM_NAME || SITE_NAME,
+      replyTo: process.env.SMTP_TO_ADDRESS || SITE_CONTACT.email,
+      replyToName: SITE_NAME,
+      to,
+      subject,
+      text,
+    })
+  } else if (process.env.SMTP_HOST) {
+    await payload.sendEmail({ to, subject, text })
+  } else throw new Error('Mail service unavailable')
+}
+
+export async function notifyOrganizers(payload: Payload) {
+  const pool = payload.db.pool
+  const { rows } = await pool.query(`
+    SELECT id FROM iftar_bookings WHERE admin_mail_after <= now()
+    ORDER BY admin_mail_after LIMIT 100`)
+  for (const row of rows) {
+    try {
+      const {
+        rows: [ticket],
+      } = await pool.query(
+        `
+        UPDATE iftar_bookings b SET admin_mail_after = CASE
+          WHEN e.notify_on_booking AND e.published AND e.start>now() AND b.state='confirmed'
+          THEN now()+interval '10 minutes' ELSE NULL END
+        FROM ramadan_events e WHERE b.id=$1 AND e.id=b.event_id AND b.admin_mail_after<=now()
+        RETURNING b.admin_mail_after,b.portions,e.title,e.start,b.event_id`,
+        [row.id],
+      )
+      if (!ticket?.admin_mail_after) continue
+      const to = process.env.SMTP_TO_ADDRESS || (await association()).email
+      const when = ticket.start.toLocaleString('de-DE', {
+        timeZone: 'Europe/Berlin',
+        dateStyle: 'full',
+        timeStyle: 'short',
+      })
+      await send(
+        payload,
+        to,
+        'Neue Iftar-Anmeldung',
+        [
+          'Eine neue Anmeldung wurde bestätigt.',
+          ticket.title,
+          when + ' Uhr',
+          'Personen: ' + ticket.portions,
+          iftarOrigin(SITE_URL) + '/ramadan/team?event=' + ticket.event_id,
+        ].join('\n\n'),
+      )
+      await pool.query('UPDATE iftar_bookings SET admin_mail_after=NULL WHERE id=$1', [row.id])
+    } catch {
+      payload.logger.warn('Iftar organizer notification failed. Retry scheduled.')
+    }
+  }
+}
+
 export async function sendDue(payload: Payload) {
+  await notifyOrganizers(payload)
   const { rows } = await payload.db.pool.query(
     `SELECT code FROM (${due}) q WHERE kind IS NOT NULL ORDER BY created_at LIMIT 100`,
   )
