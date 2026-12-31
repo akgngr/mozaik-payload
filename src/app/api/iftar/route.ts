@@ -1,3 +1,4 @@
+import { verifyIftar } from '@/lib/turnstile'
 import { acceptsIftarRequest } from '@/lib/iftar-origin'
 import { deliver } from '@/lib/iftar-mail'
 import { getPayload } from '@/lib/payload'
@@ -11,6 +12,14 @@ export async function POST(request: Request) {
   const b = await request.json().catch(() => null)
   if (!b) return new Response(null, { status: 400 })
   const headers = { 'Cache-Control': 'private, no-store' }
+  if (!['view', 'update', 'cancel'].includes(b.action)) {
+    try {
+      if (!(await verifyIftar(b.captcha, request.headers.get('origin')!)))
+        return Response.json({ reason: 'captcha' }, { status: 403, headers })
+    } catch {
+      return Response.json({ reason: 'captcha' }, { status: 503, headers })
+    }
+  }
   try {
     const payload = await getPayload()
     let code = b.code

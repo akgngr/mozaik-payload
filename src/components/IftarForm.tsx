@@ -1,6 +1,7 @@
 'use client'
 import { useState, useRef, useEffect } from 'react'
 import type { Details, Guest } from '@/lib/iftar'
+import { IftarCaptcha } from './IftarCaptcha'
 import styles from './iftar.module.css'
 function formatText(field: HTMLInputElement | HTMLTextAreaElement, words = false) {
   const value = field.value
@@ -70,7 +71,7 @@ async function post(body: object) {
   })
   return { ok: response.ok, status: response.status, data: await response.json().catch(() => ({})) }
 }
-export function IftarForm({ events }: { events: EventInfo[] }) {
+export function IftarForm({ events, siteKey }: { events: EventInfo[]; siteKey?: string }) {
   const [index, select] = useState(0)
   return (
     <>
@@ -90,7 +91,7 @@ export function IftarForm({ events }: { events: EventInfo[] }) {
           </select>
         </label>
       )}
-      <Wizard key={events[index].id} event={events[index]} />
+      <Wizard siteKey={siteKey} key={events[index].id} event={events[index]} />
     </>
   )
 }
@@ -115,7 +116,19 @@ export function Manage() {
     </p>
   )
 }
-function Wizard({ event, saved, token }: { event: EventInfo; saved?: Saved; token?: string }) {
+function Wizard({
+  event,
+  saved,
+  token,
+  siteKey,
+}: {
+  siteKey?: string
+  event: EventInfo
+  saved?: Saved
+  token?: string
+}) {
+  const [captcha, setCaptcha] = useState('')
+  const [attempt, retry] = useState(0)
   const credit = saved?.state === 'confirmed' ? Number(saved.portions) : 0
   const [free, setFree] = useState(event.free + credit)
   const [waiting, wait] = useState(!saved && !free)
@@ -183,7 +196,7 @@ function Wizard({ event, saved, token }: { event: EventInfo; saved?: Saved; toke
     patch({ guests: guests.map((g, j) => (j === i - 6 ? { ...g, ...change } : g)) })
   }
   async function save(cancel = false) {
-    if (busy) return
+    if (busy || (siteKey && !captcha)) return
     lock(true)
     fail('')
     try {
@@ -200,6 +213,7 @@ function Wizard({ event, saved, token }: { event: EventInfo; saved?: Saved; toke
       const r = await post({
         action: cancel ? 'cancel' : saved ? 'update' : waiting ? 'wait' : 'book',
         id: event.id,
+        captcha,
         code: code.current,
         key: token,
         revision: saved?.revision,
@@ -207,6 +221,12 @@ function Wizard({ event, saved, token }: { event: EventInfo; saved?: Saved; toke
         portions: count,
       })
       if (!r.ok) {
+        if (r.data.reason === 'captcha')
+          return fail(
+            r.status === 503
+              ? 'Sicherheitsprüfung derzeit nicht verfügbar. Bitte später erneut versuchen.'
+              : 'Bitte wiederholen Sie die Sicherheitsprüfung.',
+          )
         if (r.status === 403)
           return fail(
             'Zugriff verweigert (403). Bitte öffnen Sie https://mosaik-russelsheim.de/ramadan direkt im Browser.',
@@ -250,6 +270,10 @@ function Wizard({ event, saved, token }: { event: EventInfo; saved?: Saved; toke
     } catch {
       fail('Bitte versuchen Sie es erneut.')
     } finally {
+      if (siteKey) {
+        setCaptcha('')
+        retry((n) => n + 1)
+      }
       lock(false)
     }
   }
@@ -659,6 +683,7 @@ function Wizard({ event, saved, token }: { event: EventInfo; saved?: Saved; toke
                   <a href="/datenschutzerklarung" target="_blank" rel="noopener" className="underline">
                     Datenschutz
                   </a>
+                  {siteKey && <IftarCaptcha key={attempt} siteKey={siteKey} onToken={setCaptcha} />}
                 </>
               )}
             </div>
@@ -673,7 +698,7 @@ function Wizard({ event, saved, token }: { event: EventInfo; saved?: Saved; toke
                   {!i ? 'Abbrechen' : k === 6 ? 'Ändern' : 'Zurück'}
                 </button>
               )}
-              <button disabled={busy} type="submit">
+              <button disabled={busy || (k === 11 && !!siteKey && !captcha)} type="submit">
                 {busy
                   ? 'Bitte warten …'
                   : k !== 11

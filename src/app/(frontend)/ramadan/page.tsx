@@ -48,7 +48,10 @@ export default async function Ramadan() {
         <Impulses dayIndex={rows[0]?.day_index ?? 0} />
         <div id="anmeldung">
           {events.length ? (
-            <IftarForm events={JSON.parse(JSON.stringify(events))} />
+            <IftarForm
+              siteKey={process.env.TURNSTILE_SITE_KEY?.trim()}
+              events={JSON.parse(JSON.stringify(events))}
+            />
           ) : (
             <p className="rounded-2xl bg-white p-8 text-center">
               Die Anmeldung ist derzeit geschlossen. Bitte wenden Sie sich an die Person, die Sie

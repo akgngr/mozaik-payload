@@ -37,3 +37,7 @@ Kayıt sırasında işaretsiz gelen iletişim kutusu zorunludur. Yalnızca seçi
 Mailjet API anahtarları tanımlıysa Mailjet, aksi halde SMTP kullanılır. Gönderen adresini SMTP_FROM_ADDRESS ile doğrulanmış bir adres olarak ayarlayın. Iftar-Anmeldungen listesinde izin zamanı ve gönderim zamanı ayrı gösterilir. İzin olup gönderim zamanı boşsa teslimi kontrol edin ve gerekirse ilgili kişiye ayrıca ulaşın. Posta hizmeti aksarsa rezervasyon korunur. Gönderim zamanı sağlayıcının kabulünü gösterir, gelen kutusuna teslimi garanti etmez.
 
 Eski şemalarda Payload giriş sorgusu users.reset_password_requested_at sütununu gerektirir. Geçiş bu sütunu eklemeye çalışır. Yetki uyarısı alınırsa tablo sahibi olarak `ALTER TABLE users ADD COLUMN IF NOT EXISTS reset_password_requested_at timestamptz;` uygulayın.
+
+## Cloudflare Turnstile
+
+Coolify çalışma ortamına TURNSTILE_SITE_KEY ve TURNSTILE_SECRET_KEY ekleyin. Cloudflare Managed widget için mosaik-russelsheim.de ve www.mosaik-russelsheim.de alanlarını tanımlayın. Gizli anahtarı yalnızca sunucuda saklayın. İki değer de boşsa doğrulama kapalıdır. Tek değer eksikse yeni kayıtlar ve bekleme listesi başvuruları reddedilir. Yönetim bağlantısı etkilenmez. Dağıtımdan sonra son adımda doğrulamayı ve anahtarsız başvurunun reddedildiğini kontrol edin.
