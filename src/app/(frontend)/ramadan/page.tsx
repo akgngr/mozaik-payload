@@ -1,31 +1,21 @@
 import { getPayload } from '@/lib/payload'
 import { Impulses } from '@/components/Impulses'
 import { IftarForm } from '@/components/IftarForm'
-import { RichText } from '@/components/RichText'
 export const dynamic = 'force-dynamic'
 export const metadata = { title: 'Ramadan in Rüsselsheim', alternates: { canonical: '/ramadan' } }
 export default async function Ramadan() {
   const payload = await getPayload()
   const day = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Berlin' }).format(new Date())
   const { rows: events } = await payload.db.pool
-    .query(`SELECT e.id,e.title,e.location,e.start,e.description,e.capacity,e.closed,e.waitlist,e.ramadan_start::text,
+    .query(`SELECT e.id,e.title,e.location,e.start,e.description,e.capacity,e.closed,e.waitlist,
  GREATEST(0,e.capacity-(SELECT coalesce(sum(portions),0) FROM iftar_bookings WHERE event_id=e.id AND state='confirmed'))::int free
  FROM ramadan_events e WHERE published AND start>now() AND capacity>0 ORDER BY start,id`)
-  const start =
-    events[0]?.ramadan_start ??
-    (
-      await payload.db.pool.query(
-        'SELECT ramadan_start::text FROM ramadan_events WHERE published AND ramadan_start BETWEEN $1::date - 28 AND $1::date ORDER BY ramadan_start DESC LIMIT 1',
-        [day],
-      )
-    ).rows[0]?.ramadan_start
-  const initial = start ? Math.min(28, Math.max(0, (Date.parse(day) - Date.parse(start)) / 86400000)) : 0
-  const days = await payload.find({
-    collection: 'ramadan-days',
-    sort: '-publishAt',
-    limit: 29,
-    where: { published: { equals: true }, publishAt: { less_than_equal: new Date().toISOString() } },
-  })
+  const { rows } = await payload.db.pool.query(
+    `SELECT $1::date - ramadan_start AS day_index FROM ramadan_events
+     WHERE published AND ramadan_start BETWEEN $1::date - 28 AND $1::date
+     ORDER BY ramadan_start DESC LIMIT 1`,
+    [day],
+  )
   return (
     <div className="bg-[#f8f5ed] pb-16 text-[#153e42]">
       <div className="relative isolate bg-[#071226]">
@@ -51,7 +41,7 @@ export default async function Ramadan() {
         </div>
       </div>
       <div className="mx-auto max-w-[1220px] px-3 md:px-6">
-        <Impulses initial={initial} />
+        <Impulses dayIndex={rows[0]?.day_index ?? 0} />
         <div id="anmeldung">
           {events.length ? (
             <IftarForm events={JSON.parse(JSON.stringify(events))} />
@@ -62,16 +52,6 @@ export default async function Ramadan() {
             </p>
           )}
         </div>
-        {days.docs.map((d) => (
-          <details key={d.id} className="mt-6 rounded-xl bg-white p-6">
-            <summary className="cursor-pointer text-xl font-bold">
-              Tag {d.day} · {d.title}
-            </summary>
-            <p className="my-4">{d.verse}</p>
-            <p className="mb-4">{d.hadith}</p>
-            <RichText data={d.article} />
-          </details>
-        ))}
       </div>
     </div>
   )
