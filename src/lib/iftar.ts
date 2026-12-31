@@ -32,7 +32,7 @@ function valid(d: Details, count: number) {
     text(d.wish) &&
     text(d.note) &&
     ['ja', 'nein'].includes(d.food) &&
-    ['ja', 'nein', ''].includes(d.allergy) &&
+    ['ja', 'nein'].includes(d.allergy) &&
     text(d.allergens) &&
     (d.allergy === 'ja' ? d.health === true && d.allergens.trim() : !d.allergens) &&
     typeof d.photo === 'boolean' &&

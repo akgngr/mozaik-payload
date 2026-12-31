@@ -36,7 +36,7 @@ test(
           address: '',
           source: 'Test',
           food: 'ja',
-          allergy: '',
+          allergy: 'nein',
           health: false,
           allergens: '',
           wish: '',

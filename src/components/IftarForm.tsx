@@ -350,7 +350,7 @@ function Wizard({
                 : k === 7
                   ? 'Verpflegung'
                   : k === 8
-                    ? 'Allergien · freiwillig'
+                    ? 'Allergien · Pflichtfeld'
                     : k === 11
                       ? 'Einwilligung'
                       : k === 4
@@ -616,11 +616,7 @@ function Wizard({
               )}
               {k === 8 && (
                 <>
-                  {options(
-                    d.allergy,
-                    (allergy) => patch({ allergy, allergens: '', health: false }),
-                    true,
-                  )}
+                  {options(d.allergy, (allergy) => patch({ allergy, allergens: '', health: false }))}
                   {d.allergy === 'ja' && (
                     <>
                       <label>

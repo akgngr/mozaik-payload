@@ -12,7 +12,7 @@ const details = {
 const party = {
   source: 'Test',
   address: '',
-  allergy: '',
+  allergy: 'nein',
   food: 'nein',
   photo: false,
   allergens: '',
@@ -39,6 +39,10 @@ test(
       for (const bad of [
         null,
         details,
+        { ...contact, details: { ...party, allergy: '' } },
+        { ...contact, details: { ...party, allergy: undefined } },
+        { ...contact, details: { ...party, allergy: 'ja', health: true } },
+        { ...contact, details: { ...party, allergy: 'ja', allergens: 'Milch', health: false } },
         { ...contact, accepted: false },
         { ...contact, accepted: 'true' },
         { ...contact, email: 'bad' },
@@ -96,7 +100,16 @@ test(
       assert.equal((await book(pool, id, 1, code, contact, 'cancel', key, 1)).state, 'cancelled')
       assert.equal((await claim()).state, 'confirmed')
       assert.equal((await claim()).reason, 'stale')
-      const pair = { ...guest, details: { ...party, guests: [{ name: 'Test', age: 5 }] } }
+      const pair = {
+        ...guest,
+        details: {
+          ...party,
+          allergy: 'ja',
+          allergens: 'Milch',
+          health: true,
+          guests: [{ name: 'Test', age: 5 }],
+        },
+      }
       const grow = () => book(pool, id, 2, next, pair, 'update', other, 2)
       assert.equal((await grow()).status, 409)
       await pool.query('UPDATE ramadan_events SET capacity=6 WHERE id=$1', [id])
