@@ -1,3 +1,4 @@
+import { iftarMessage } from './iftar-message'
 import { association } from './legal'
 import { iftarOrigin } from './iftar-origin'
 import type { Payload } from 'payload'
@@ -35,47 +36,8 @@ export async function deliver(payload: Payload, code: string) {
     )
     if (!ticket) return false
     const kind = ticket.kind
-    const subject =
-      kind === 'vacancy_sent'
-        ? 'Plätze sind frei – bitte Teilnahme bestätigen'
-        : kind === 'three_sent'
-          ? 'In drei Tagen ist unser Iftarabend!'
-          : kind === 'one_sent'
-            ? 'Bis morgen beim Iftarabend!'
-            : ticket.state === 'waiting'
-              ? 'Ihr Platz auf der Warteliste'
-              : 'Ihre Anmeldung zum Iftar ist bestätigt'
-    const when = new Intl.DateTimeFormat('de-DE', {
-      dateStyle: 'full',
-      timeStyle: 'short',
-      timeZone: 'Europe/Berlin',
-    })
-    const text = [
-      'Guten Tag ' + ticket.first_name + ',',
-      subject,
-      ticket.state === 'waiting'
-        ? 'Es ist noch kein Platz reserviert. Nutzen Sie den Link, um bei Verfügbarkeit verbindlich zu buchen.'
-        : 'Wir freuen uns auf die Begegnung mit Ihnen!',
-      ticket.title,
-      when.format(ticket.start) + ' Uhr (Ortszeit Rüsselsheim)',
-      ticket.location,
-      ticket.description,
-      'Personen einschließlich Kinder: ' + ticket.portions,
-      'Buchungscode: ' + ticket.code,
-      'Anmeldung verwalten, Personenzahl ändern oder stornieren:\n' +
-        iftarOrigin(SITE_URL) +
-        '/ramadan/anmeldung#' +
-        ticket.manage_key,
-      'Änderungen bis ' +
-        when.format(
-          ticket.change_until && ticket.change_until < ticket.start ? ticket.change_until : ticket.start,
-        ) +
-        ' Uhr. Bitte geben Sie den persönlichen Link nicht weiter.',
-      SITE_NAME,
-    ]
-      .filter(Boolean)
-      .join('\n\n')
-    await send(payload, ticket.email, subject, text)
+    const { subject, text, html } = iftarMessage(ticket, iftarOrigin(SITE_URL), SITE_NAME)
+    await send(payload, ticket.email, subject, text, html)
     const mark =
       kind === 'three_sent'
         ? 'three_sent=$3'
@@ -95,7 +57,7 @@ export async function deliver(payload: Payload, code: string) {
   }
 }
 
-async function send(payload: Payload, to: string, subject: string, text: string) {
+async function send(payload: Payload, to: string, subject: string, text: string, html?: string) {
   const { MAILJET_API_KEY: apiKey, MAILJET_API_SECRET: apiSecret } = process.env
   if (apiKey && apiSecret) {
     await sendMailjetEmail({
@@ -108,9 +70,11 @@ async function send(payload: Payload, to: string, subject: string, text: string)
       to,
       subject,
       text,
+      html,
+      disableTracking: !!html,
     })
   } else if (process.env.SMTP_HOST) {
-    await payload.sendEmail({ to, subject, text })
+    await payload.sendEmail({ to, subject, text, html })
   } else throw new Error('Mail service unavailable')
 }
 

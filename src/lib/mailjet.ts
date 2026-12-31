@@ -7,6 +7,7 @@ export async function sendMailjetEmail({
   replyTo,
   replyToName,
   subject,
+  disableTracking,
   html,
   text,
 }: {
@@ -18,6 +19,7 @@ export async function sendMailjetEmail({
   replyTo: string
   replyToName: string
   subject: string
+  disableTracking?: boolean
   html?: string
   text: string
 }): Promise<Record<string, string | number>> {
@@ -36,6 +38,7 @@ export async function sendMailjetEmail({
           Subject: subject,
           TextPart: text,
           HTMLPart: html,
+          ...(disableTracking ? { TrackClicks: 'disabled', TrackOpens: 'disabled' } : {}),
         },
       ],
     }),
