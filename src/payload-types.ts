@@ -74,9 +74,7 @@ export interface Config {
     subscribers: Subscriber;
     events: Event;
     'ramadan-reflections': RamadanReflection;
-    'ramadan-days': RamadanDay;
     'ramadan-events': RamadanEvent;
-    'ramadan-gallery': RamadanGallery;
     'iftar-bookings': IftarBooking;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
@@ -92,9 +90,7 @@ export interface Config {
     subscribers: SubscribersSelect<false> | SubscribersSelect<true>;
     events: EventsSelect<false> | EventsSelect<true>;
     'ramadan-reflections': RamadanReflectionsSelect<false> | RamadanReflectionsSelect<true>;
-    'ramadan-days': RamadanDaysSelect<false> | RamadanDaysSelect<true>;
     'ramadan-events': RamadanEventsSelect<false> | RamadanEventsSelect<true>;
-    'ramadan-gallery': RamadanGallerySelect<false> | RamadanGallerySelect<true>;
     'iftar-bookings': IftarBookingsSelect<false> | IftarBookingsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
@@ -340,6 +336,8 @@ export interface Event {
   createdAt: string;
 }
 /**
+ * Klicken Sie auf „Bearbeiten“, um Titel, Texte und Quellen des Tages zu ändern.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "ramadan-reflections".
  */
@@ -356,36 +354,6 @@ export interface RamadanReflection {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "ramadan-days".
- */
-export interface RamadanDay {
-  id: number;
-  title: string;
-  published?: boolean | null;
-  publishAt: string;
-  day: number;
-  verse: string;
-  hadith: string;
-  article: {
-    root: {
-      type: string;
-      children: {
-        type: any;
-        version: number;
-        [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
-    };
-    [k: string]: unknown;
-  };
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "ramadan-events".
  */
 export interface RamadanEvent {
@@ -396,10 +364,6 @@ export interface RamadanEvent {
   location: string;
   description?: string | null;
   /**
-   * Erste Zeile als Überschrift, weitere Zeilen als Text. Leer lassen für „Vielen Dank!“. Teilnehmerzahl und E-Mail-Status folgen automatisch.
-   */
-  thankYouMessage?: string | null;
-  /**
    * Bei jeder neuen bestätigten Anmeldung erhält die Kontaktadresse der Website eine Nachricht. Auch beim Nachrücken von der Warteliste.
    */
   notifyOnBooking?: boolean | null;
@@ -408,19 +372,6 @@ export interface RamadanEvent {
   ramadanStart?: string | null;
   changeUntil?: string | null;
   closed?: boolean | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "ramadan-gallery".
- */
-export interface RamadanGallery {
-  id: number;
-  title: string;
-  published?: boolean | null;
-  event: number | RamadanEvent;
-  file: number | Media;
   updatedAt: string;
   createdAt: string;
 }
@@ -704,21 +655,6 @@ export interface RamadanReflectionsSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "ramadan-days_select".
- */
-export interface RamadanDaysSelect<T extends boolean = true> {
-  title?: T;
-  published?: T;
-  publishAt?: T;
-  day?: T;
-  verse?: T;
-  hadith?: T;
-  article?: T;
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "ramadan-events_select".
  */
 export interface RamadanEventsSelect<T extends boolean = true> {
@@ -727,25 +663,12 @@ export interface RamadanEventsSelect<T extends boolean = true> {
   start?: T;
   location?: T;
   description?: T;
-  thankYouMessage?: T;
   notifyOnBooking?: T;
   capacity?: T;
   waitlist?: T;
   ramadanStart?: T;
   changeUntil?: T;
   closed?: T;
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "ramadan-gallery_select".
- */
-export interface RamadanGallerySelect<T extends boolean = true> {
-  title?: T;
-  published?: T;
-  event?: T;
-  file?: T;
   updatedAt?: T;
   createdAt?: T;
 }

@@ -14,6 +14,7 @@ export const Ramadan: CollectionConfig[] = [
     admin: {
       ...admin,
       pagination: { defaultLimit: 50 },
+      description: 'Klicken Sie auf „Bearbeiten“, um Titel, Texte und Quellen des Tages zu ändern.',
       defaultColumns: ['day', 'title', 'verse', 'sura', 'hadith', 'book'],
     },
     defaultSort: 'day',
@@ -25,7 +26,7 @@ export const Ramadan: CollectionConfig[] = [
         label: 'Ramadantag',
         required: true,
         unique: true,
-        admin: { readOnly: true },
+        admin: { readOnly: true, components: { Cell: '/components/ReflectionEdit#ReflectionEdit' } },
         access: { update: () => false },
       },
       title,
@@ -33,42 +34,6 @@ export const Ramadan: CollectionConfig[] = [
       { name: 'sura', label: 'Sure und Vers', type: 'text', required: true },
       { name: 'hadith', label: 'Hadith', type: 'textarea', required: true },
       { name: 'book', label: 'Hadith-Quelle', type: 'text', required: true },
-    ],
-  },
-  {
-    slug: 'ramadan-days',
-    lockDocuments: false,
-    labels: { singular: 'Tagesimpuls', plural: 'Tagesimpulse (Archiv)' },
-    admin: { ...admin, defaultColumns: ['title', 'day', 'publishAt', 'published'] },
-    access,
-    fields: [
-      title,
-      published,
-      {
-        name: 'publishAt',
-        label: 'Sichtbar ab',
-        type: 'date',
-        required: true,
-        admin: {
-          date: {
-            pickerAppearance: 'dayAndTime',
-            displayFormat: 'dd.MM.yyyy HH:mm',
-            timeFormat: 'HH:mm',
-          },
-        },
-      },
-      {
-        name: 'day',
-        label: 'Ramadantag',
-        type: 'number',
-        min: 1,
-        max: 29,
-        required: true,
-        validate: (v: unknown) => Number.isInteger(v) || 'Ganze Zahl erforderlich',
-      },
-      { name: 'verse', label: 'Koranvers mit Quellenangabe', type: 'textarea', required: true },
-      { name: 'hadith', label: 'Hadith mit Quellenangabe', type: 'textarea', required: true },
-      { name: 'article', label: 'Artikel', type: 'richText', required: true },
     ],
   },
   {
@@ -95,16 +60,6 @@ export const Ramadan: CollectionConfig[] = [
       },
       { name: 'location', label: 'Ort', type: 'text', required: true },
       { name: 'description', label: 'Beschreibung', type: 'textarea' },
-      {
-        name: 'thankYouMessage',
-        label: 'Dankesnachricht nach der Anmeldung',
-        type: 'textarea',
-        maxLength: 1500,
-        admin: {
-          description:
-            'Erste Zeile als Überschrift, weitere Zeilen als Text. Leer lassen für „Vielen Dank!“. Teilnehmerzahl und E-Mail-Status folgen automatisch.',
-        },
-      },
       {
         name: 'notifyOnBooking',
         label: 'Bei neuer Anmeldung per E-Mail benachrichtigen',
@@ -148,25 +103,6 @@ export const Ramadan: CollectionConfig[] = [
         },
       },
       { name: 'closed', label: 'Anmeldung schließen', type: 'checkbox', defaultValue: false },
-    ],
-  },
-  {
-    slug: 'ramadan-gallery',
-    lockDocuments: false,
-    labels: { singular: 'Aufnahme', plural: 'Fotos und Videos' },
-    admin,
-    access,
-    fields: [
-      title,
-      published,
-      { name: 'event', type: 'relationship', relationTo: 'ramadan-events', required: true },
-      {
-        name: 'file',
-        label: 'Nur zur Veröffentlichung freigegebene Medien hochladen',
-        type: 'upload',
-        relationTo: 'media',
-        required: true,
-      },
     ],
   },
   {

@@ -53,8 +53,7 @@ const blank: Details = {
   note: '',
   photo: false,
 }
-const eventTitle = (title: string) =>
-  /^erstetag$/i.test(title.trim()) ? 'Dialog-Iftar 2027' : title
+const eventTitle = (title: string) => (/^erstetag$/i.test(title.trim()) ? 'Dialog-Iftar 2027' : title)
 const date = (v: string) =>
   new Date(v).toLocaleString('de-DE', {
     timeZone: 'Europe/Berlin',
@@ -166,8 +165,7 @@ function Wizard({
   const [accepted, accept] = useState(false)
   const [busy, lock] = useState(false)
   const [error, fail] = useState('')
-  const [thanks, setThanks] = useState('')
-  const [thanksTitle, ...thanksBody] = thanks.split(/\r?\n/)
+  const [confirmed, setConfirmed] = useState(false)
   const [notice, notify] = useState('')
   const code = useRef('')
   const heading = useRef<HTMLHeadingElement>(null)
@@ -277,17 +275,17 @@ function Wizard({
       if (key && r.data.state === 'confirmed') {
         setConfirmation({ key, revision: r.data.revision, until: r.data.changeUntil || event.start })
       }
-      setThanks(r.data.thankYouMessage || '')
-      notify(
-        cancel
-          ? 'Ihre Anmeldung wurde storniert.'
-          : (r.data.state === 'waiting'
-              ? 'Sie stehen auf der Warteliste. Es ist noch kein Platz reserviert.'
-              : 'Ihre Anmeldung für ' + count + ' Person(en) ist bestätigt.') +
-              (r.data.sent
-                ? ' Ihr persönlicher Verwaltungslink wurde per E-Mail verschickt.'
-                : ' Der E-Mail-Versand konnte noch nicht bestätigt werden. Bitte melden Sie sich nicht erneut an.'),
-      )
+      setConfirmed(r.data.state === 'confirmed')
+      const status = cancel
+        ? 'Ihre Anmeldung wurde storniert.'
+        : r.data.state === 'waiting'
+          ? 'Sie stehen auf der Warteliste. Es ist noch kein Platz reserviert.'
+          : ''
+      const warning =
+        !cancel && !r.data.sent
+          ? 'Der E-Mail-Versand konnte noch nicht bestätigt werden. Bitte melden Sie sich nicht erneut an.'
+          : ''
+      notify([status, warning].filter(Boolean).join(' '))
       go(0, 'done')
     } catch {
       fail('Bitte versuchen Sie es erneut.')
@@ -325,7 +323,7 @@ function Wizard({
       {guests.map((g, j) => (
         <div className={styles.row} key={j}>
           <span>{g.name || 'Begleitperson'}</span>
-          <b>{g.age === null ? 'Erwachsen' : g.age + ' J.'}</b>
+          <b>{g.age === null ? 'Erwachsen' : g.age === 0 ? 'Unter 1 Jahr' : g.age + ' Jahre'}</b>
         </div>
       ))}
       <p className={styles.note}>
@@ -355,7 +353,9 @@ function Wizard({
     mode === 'declined'
       ? 'Ihre Anmeldung wurde abgebrochen.'
       : mode === 'done'
-        ? thanksTitle || 'Vielen Dank!'
+        ? confirmed
+          ? 'Ihre Anmeldung war erfolgreich!'
+          : 'Vielen Dank!'
         : mode === 'manage'
           ? 'Anmeldung verwalten'
           : mode === 'cancel'
@@ -449,10 +449,26 @@ function Wizard({
             {saved && <p>Ihre bestehende Anmeldung bleibt unverändert.</p>}
           </div>
         )}
-        {mode === 'done' && thanksBody.length > 0 && (
-          <p className="whitespace-pre-line break-words">{thanksBody.join('\n')}</p>
+        {mode === 'done' && confirmed && (
+          <div role="status">
+            <p>Vielen Dank für Ihre Anmeldung!</p>
+            <p className={styles.note}>Anzahl der angemeldeten Personen: {count}</p>
+            <p>
+              Wir freuen uns darauf, Sie bei unserem Iftarabend begrüßen zu dürfen und gemeinsam einen
+              schönen Abend zu verbringen.
+            </p>
+            <p>
+              Bis einschließlich 31.01.2027 können Sie über Ihren persönlichen Link die Teilnehmerzahl
+              ändern oder Ihre Anmeldung stornieren.
+            </p>
+            <p>
+              Herzliche Grüße
+              <br />
+              Ihr Mosaik-Team
+            </p>
+          </div>
         )}
-        {mode === 'done' && <p role="status">{notice}</p>}
+        {mode === 'done' && notice && <p role="status">{notice}</p>}
         {mode === 'done' &&
           confirmation &&
           Date.parse(confirmation.until) > Date.now() &&
@@ -654,7 +670,7 @@ function Wizard({
                         <option value={-1}>Alter auswählen</option>
                         {Array.from({ length: 18 }, (_, a) => (
                           <option key={a} value={a}>
-                            {a ? a + ' J.' : 'Unter 1 Jahr'}
+                            {a ? a + ' Jahre' : 'Unter 1 Jahr'}
                           </option>
                         ))}
                       </select>

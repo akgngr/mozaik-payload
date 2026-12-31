@@ -126,7 +126,6 @@ export async function reserve(
         status: old.state !== 'cancelled' && Number(old.portions) === portions ? 200 : 409,
         remaining: free,
         state: old.state,
-        thankYouMessage: old.state === 'confirmed' ? e.thank_you_message?.trim() : undefined,
       }
     const waiting = action === 'wait'
     if (
@@ -188,7 +187,6 @@ export async function reserve(
       revision: editing ? old.revision + 1 : 1,
       changeUntil: e.change_until,
       state,
-      thankYouMessage: !waiting && !credit ? e.thank_you_message?.trim() : undefined,
       remaining: Math.max(0, free + credit - (waiting ? 0 : portions)),
     }
   } finally {

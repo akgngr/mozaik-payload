@@ -53,8 +53,6 @@ test(
       ]) {
         assert.equal((await book(pool, id, 1, crypto.randomUUID(), bad)).status, 400)
       }
-      const message = 'Danke!\nWir freuen uns auf Sie.'
-      await pool.query('UPDATE ramadan_events SET thank_you_message=$1 WHERE id=$2', [message, id])
       const groups = await Promise.all(
         Array.from({ length: 25 }, () =>
           book(pool, id, 2, crypto.randomUUID(), {
@@ -66,7 +64,6 @@ test(
       )
       assert.equal(groups.filter((g) => g.status === 201).length, 2)
       assert.equal(groups.filter((g) => g.status === 409).length, 23)
-      assert.equal(groups.find((g) => g.status === 201).thankYouMessage, message)
       const code = crypto.randomUUID()
       const created = await reserve(pool, id, 1, code)
       assert.equal(created.remaining, 0)
@@ -75,7 +72,6 @@ test(
       const retry = await reserve(pool, id, 1, code)
       assert.equal(retry.status, 200)
       assert.equal(retry.editKey, undefined)
-      assert.equal(retry.thankYouMessage, message)
       const stored = await pool.query(
         'SELECT first_name AS "firstName",last_name AS "lastName",email,phone FROM iftar_bookings WHERE code=$1 AND contact_accepted_at IS NOT NULL',
         [code],
@@ -95,7 +91,6 @@ test(
       const guest = { ...contact, email: 'waiting@example.invalid' }
       const waiting = await book(pool, id, 1, next, guest, 'wait')
       assert.equal(waiting.state, 'waiting')
-      assert.equal(waiting.thankYouMessage, undefined)
       const getKey = async (value) =>
         (await pool.query('SELECT manage_key FROM iftar_bookings WHERE code=$1', [value])).rows[0]
           .manage_key
