@@ -358,7 +358,7 @@ function Wizard({
           : mode === 'cancel'
             ? 'Anmeldung wirklich stornieren?'
             : mode === 'closed'
-              ? event.closed
+              ? event.closed && free > 0
                 ? 'Anmeldung geschlossen'
                 : 'Alle Plätze sind vergeben.'
               : titles[i]
@@ -414,14 +414,20 @@ function Wizard({
         {mode === 'closed' && (
           <>
             <p>Vielen Dank für Ihr Interesse an unserem Iftarabend!</p>
+            {free === 0 && <p>Durch Absagen können wieder Plätze frei werden.</p>}
             <p className="font-bold text-red-800">
-              Bitte wenden Sie sich an die Person, die Sie eingeladen hat.
+              Bitte kontaktieren Sie die Person, die Sie eingeladen hat.
             </p>
+            {free === 0 && (
+              <>
+                <p>Wir würden uns freuen, Sie an diesem Abend doch noch begrüßen zu dürfen.</p>
+                <p>
+                  <strong>Ihr Mosaik-Team</strong>
+                </p>
+              </>
+            )}
             {event.waitlist && !event.closed && (
               <>
-                <p>
-                  Durch Absagen können wieder Plätze frei werden. Wir benachrichtigen Sie per E-Mail.
-                </p>
                 <button
                   onClick={() => {
                     wait(true)
