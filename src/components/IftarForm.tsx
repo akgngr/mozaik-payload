@@ -139,6 +139,13 @@ function Wizard({
   const [mode, setMode] = useState(
     startEditing ? 'new' : saved ? 'manage' : !free || event.closed ? 'closed' : 'new',
   )
+  useEffect(() => {
+    if (mode !== 'declined') return
+    const timer = window.setTimeout(() => {
+      window.location.replace('/ramadan')
+    }, 5000)
+    return () => window.clearTimeout(timer)
+  }, [mode])
   const [i, step] = useState(0)
   const [name, setName] = useState(saved ? saved.firstName + ' ' + saved.lastName : '')
   const [email, setEmail] = useState(saved?.email || '')
@@ -204,7 +211,7 @@ function Wizard({
     patch({ guests: guests.map((g, j) => (j === i - 6 ? { ...g, ...change } : g)) })
   }
   async function save(cancel = false) {
-    if (busy || (siteKey && !captcha)) return
+    if (busy || (!cancel && photo !== 'ja') || (siteKey && !captcha)) return
     lock(true)
     fail('')
     try {
@@ -290,14 +297,15 @@ function Wizard({
       lock(false)
     }
   }
-  const options = (value: string, set: (v: string) => void, optional = false) => (
+  const options = (value: string, set: (v: string) => void) => (
     <div className={styles.pair}>
       {['ja', 'nein'].map((v) => (
         <label key={v}>
           <input
             type="radio"
             name={'choice' + i}
-            required={!optional}
+            required
+            disabled={busy}
             checked={value === v}
             onChange={() => set(v)}
           />
@@ -342,17 +350,19 @@ function Wizard({
     return <Wizard event={editing} saved={editing} token={confirmation.key} startEditing />
   }
   const title =
-    mode === 'done'
-      ? thanksTitle || 'Vielen Dank!'
-      : mode === 'manage'
-        ? 'Anmeldung verwalten'
-        : mode === 'cancel'
-          ? 'Anmeldung wirklich stornieren?'
-          : mode === 'closed'
-            ? event.closed
-              ? 'Anmeldung geschlossen'
-              : 'Alle Plätze sind vergeben.'
-            : titles[i]
+    mode === 'declined'
+      ? 'Ihre Anmeldung wurde abgebrochen.'
+      : mode === 'done'
+        ? thanksTitle || 'Vielen Dank!'
+        : mode === 'manage'
+          ? 'Anmeldung verwalten'
+          : mode === 'cancel'
+            ? 'Anmeldung wirklich stornieren?'
+            : mode === 'closed'
+              ? event.closed
+                ? 'Anmeldung geschlossen'
+                : 'Alle Plätze sind vergeben.'
+              : titles[i]
   return (
     <article className={styles.card}>
       <aside>
@@ -424,6 +434,12 @@ function Wizard({
               </>
             )}
           </>
+        )}
+        {mode === 'declined' && (
+          <div role="status">
+            <p>Sie gelangen in wenigen Sekunden zurück zur Anmeldung.</p>
+            {saved && <p>Ihre bestehende Anmeldung bleibt unverändert.</p>}
+          </div>
         )}
         {mode === 'done' && thanksBody.length > 0 && (
           <p className="whitespace-pre-line break-words">{thanksBody.join('\n')}</p>
@@ -704,10 +720,14 @@ function Wizard({
                     Social-Media-Kanälen veröffentlichen?
                   </p>
                   <p>
-                    Nur mit Einverständnis aller Beteiligten, bei Kindern auch der Sorgeberechtigten.
-                    Freiwillig und widerrufbar.
+                    Nur mit Einverständnis aller Beteiligten, bei Kindern auch der Sorgeberechtigten. Die
+                    Einwilligung ist für die Online-Anmeldung erforderlich und jederzeit widerrufbar. Bei
+                    „Nein“ wird der Vorgang abgebrochen.
                   </p>
-                  {options(photo, choose, true)}
+                  {options(photo, (value) => {
+                    choose(value)
+                    if (value === 'nein') go(0, 'declined')
+                  })}
                   <label>
                     <input
                       type="checkbox"

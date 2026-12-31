@@ -41,7 +41,7 @@ test(
           allergens: '',
           wish: '',
           note: '',
-          photo: false,
+          photo: true,
           guests: [],
         },
       })

@@ -52,7 +52,7 @@ export default async function Privacy() {
           <p>
             Zur Organisation speichern wir Namen, E-Mail, Einladungskontakt, Gruppengröße, Namen der Begleitpersonen, Alter der Kinder, Verpflegungswunsch, Termin, Buchungscode und Zeitpunkte der Anmeldung und des Versands. Telefonnummer, Anschrift, Wünsche und Mitteilung sind freiwillig. Für die Buchung und deren Verwaltung nutzen wir Art. 6 Abs. 1 lit. b DSGVO. Bitte melden Sie andere Personen nur mit deren Erlaubnis an. Sie erhalten über SMTP oder Mailjet eine Bestätigung und Erinnerungen drei Tage und einen Tag vor dem Iftar. Der persönliche Link ermöglicht die Verwaltung bis zur angegebenen Frist. Teilen Sie ihn nicht. Auf der Warteliste benachrichtigen wir Sie bei Verfügbarkeit. Es erfolgt keine Newsletter-Anmeldung. Die Daten sind für das Organisationsteam zugänglich und werden nach Abwicklung der Veranstaltung gelöscht. Die Frage nach Allergien oder Unverträglichkeiten ist mit Ja oder Nein zu beantworten. Bei Ja sind die betroffenen Lebensmittel anzugeben. Diese Angaben verarbeiten wir nur für die Essensplanung mit ausdrücklicher Einwilligung (Art. 6 Abs. 1 lit. a und Art. 9 Abs. 2 lit. a DSGVO). Widerruf ist jederzeit über die angegebene Kontaktadresse möglich. Für
             identifizierbare Fotos und Videos holen wir vor der Veröffentlichung eine Einwilligung ein
-            (Art. 6 Abs. 1 lit. a DSGVO). Sie können diese jederzeit widerrufen. Aufnahmen sind weltweit
+            (Art. 6 Abs. 1 lit. a DSGVO). Ohne Einwilligung ist keine Online-Anmeldung möglich. Sie können diese jederzeit widerrufen. Aufnahmen sind weltweit
             abrufbar und können von Dritten kopiert werden.
           </p>
           <h2>Newsletter</h2>

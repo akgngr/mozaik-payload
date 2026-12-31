@@ -35,7 +35,7 @@ function valid(d: Details, count: number) {
     ['ja', 'nein'].includes(d.allergy) &&
     text(d.allergens) &&
     (d.allergy === 'ja' ? d.health === true && d.allergens.trim() : !d.allergens) &&
-    typeof d.photo === 'boolean' &&
+    d.photo === true &&
     Array.isArray(d.guests) &&
     d.guests.length === count - 1 &&
     d.guests.every(
