@@ -66,9 +66,13 @@ test(
       assert.equal(groups.filter((g) => g.status === 409).length, 23)
       assert.equal(groups.find((g) => g.status === 201).thankYouMessage, message)
       const code = crypto.randomUUID()
-      assert.equal((await reserve(pool, id, 1, code)).remaining, 0)
+      const created = await reserve(pool, id, 1, code)
+      assert.equal(created.remaining, 0)
+      assert.ok(created.editKey)
+      assert.notEqual(created.editKey, code)
       const retry = await reserve(pool, id, 1, code)
       assert.equal(retry.status, 200)
+      assert.equal(retry.editKey, undefined)
       assert.equal(retry.thankYouMessage, message)
       const stored = await pool.query(
         'SELECT first_name AS "firstName",last_name AS "lastName",email,phone FROM iftar_bookings WHERE code=$1 AND contact_accepted_at IS NOT NULL',
@@ -94,6 +98,7 @@ test(
         (await pool.query('SELECT manage_key FROM iftar_bookings WHERE code=$1', [value])).rows[0]
           .manage_key
       const key = await getKey(code)
+      assert.equal(created.editKey, key)
       const other = await getKey(next)
       const claim = () => book(pool, id, 1, next, guest, 'update', other, 1)
       assert.equal((await claim()).status, 409)

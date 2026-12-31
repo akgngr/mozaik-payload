@@ -120,19 +120,25 @@ function Wizard({
   event,
   saved,
   token,
+  startEditing,
   siteKey,
 }: {
   siteKey?: string
   event: EventInfo
   saved?: Saved
   token?: string
+  startEditing?: boolean
 }) {
+  const [confirmation, setConfirmation] = useState<{ key: string; revision: number; until: string }>()
+  const [editing, setEditing] = useState<Saved>()
   const [captcha, setCaptcha] = useState('')
   const [attempt, retry] = useState(0)
   const credit = saved?.state === 'confirmed' ? Number(saved.portions) : 0
   const [free, setFree] = useState(event.free + credit)
   const [waiting, wait] = useState(!saved && !free)
-  const [mode, setMode] = useState(saved ? 'manage' : !free || event.closed ? 'closed' : 'new')
+  const [mode, setMode] = useState(
+    startEditing ? 'new' : saved ? 'manage' : !free || event.closed ? 'closed' : 'new',
+  )
   const [i, step] = useState(0)
   const [name, setName] = useState(saved ? saved.firstName + ' ' + saved.lastName : '')
   const [email, setEmail] = useState(saved?.email || '')
@@ -258,6 +264,10 @@ function Wizard({
                 ')',
         )
       }
+      const key = r.data.editKey || token
+      if (key && r.data.state === 'confirmed') {
+        setConfirmation({ key, revision: r.data.revision, until: r.data.changeUntil || event.start })
+      }
       setThanks(r.data.thankYouMessage || '')
       notify(
         cancel
@@ -313,6 +323,24 @@ function Wizard({
       </p>
     </>
   )
+  async function editConfirmed() {
+    if (!confirmation || busy) return
+    lock(true)
+    fail('')
+    try {
+      const r = await post({ action: 'view', key: confirmation.key })
+      if (!r.ok || r.data.revision !== confirmation.revision)
+        return fail('Bitte öffnen Sie den aktuellen Link aus Ihrer E-Mail.')
+      setEditing(r.data)
+    } catch {
+      fail('Bitte versuchen Sie es erneut.')
+    } finally {
+      lock(false)
+    }
+  }
+  if (editing && confirmation) {
+    return <Wizard event={editing} saved={editing} token={confirmation.key} startEditing />
+  }
   const title =
     mode === 'done'
       ? thanksTitle || 'Vielen Dank!'
@@ -401,6 +429,14 @@ function Wizard({
           <p className="whitespace-pre-line break-words">{thanksBody.join('\n')}</p>
         )}
         {mode === 'done' && <p role="status">{notice}</p>}
+        {mode === 'done' &&
+          confirmation &&
+          Date.parse(confirmation.until) > Date.now() &&
+          Date.parse(event.start) > Date.now() && (
+            <button type="button" disabled={busy} onClick={editConfirmed}>
+              Angaben ändern
+            </button>
+          )}
         {mode === 'manage' && (
           <>
             {summary}
@@ -712,6 +748,11 @@ function Wizard({
                         : 'Anmeldung abschließen'}
               </button>
             </nav>
+            {k === 11 && (
+              <button type="button" className={styles.secondary} disabled={busy} onClick={() => go(0)}>
+                Angaben ändern
+              </button>
+            )}
           </form>
         )}
         <div className="mt-3 text-red-800" role="alert">

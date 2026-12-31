@@ -164,16 +164,18 @@ export async function reserve(
       details,
       state,
     ]
+    let editKey: string | undefined
     if (editing) {
       await db.query(
         'UPDATE iftar_bookings SET portions=$1,first_name=$2,last_name=$3,email=$4,phone=$5,details=$6,state=$7,revision=revision+1,updated_at=now(),contact_accepted_at=now(),confirmation_sent_at=null,mail_after=null WHERE id=$8',
         [...values, old.id],
       )
     } else {
-      await db.query(
-        'INSERT INTO iftar_bookings(portions,first_name,last_name,email,phone,details,state,event_id,code,contact_accepted_at) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,now())',
+      const inserted = await db.query(
+        'INSERT INTO iftar_bookings(portions,first_name,last_name,email,phone,details,state,event_id,code,contact_accepted_at) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,now()) RETURNING manage_key',
         [...values, id, code],
       )
+      if (!waiting) editKey = inserted.rows[0].manage_key
     }
     if (e.notify_on_booking && !waiting && !credit) {
       await db.query('UPDATE iftar_bookings SET admin_mail_after=now() WHERE code=$1', [code])
@@ -182,6 +184,9 @@ export async function reserve(
     committed = true
     return {
       status: editing ? 200 : 201,
+      editKey,
+      revision: editing ? old.revision + 1 : 1,
+      changeUntil: e.change_until,
       state,
       thankYouMessage: !waiting && !credit ? e.thank_you_message?.trim() : undefined,
       remaining: Math.max(0, free + credit - (waiting ? 0 : portions)),
