@@ -213,18 +213,12 @@ function Wizard({
     'Telefon und Adresse',
     'Wer hat Sie eingeladen?',
     'Wer begleitet Sie?',
-    ...guests.map((g, index) =>
-      g.age === null
-        ? 'Begleitperson ' + (index + 1)
-        : 'Kind ' + (guests.filter((x) => x.age !== null).indexOf(g) + 1),
-    ),
     'Ist alles richtig?',
     'Gibt es unter den angemeldeten Personen jemanden, der sich vegan ernährt?',
     'Haben Sie oder Ihre Begleitpersonen Lebensmittelallergien oder Unverträglichkeiten?',
     'Fotos und Videos',
   ]
-  const k = i >= 5 + guests.length ? i - guests.length : i < 5 ? i : -1
-  const current = guests[i - 5]
+  const adultCount = guests.filter((g) => g.age === null).length
   function go(index: number, m = mode) {
     fail('')
     step(index)
@@ -234,8 +228,8 @@ function Wizard({
       heading.current?.scrollIntoView({ block: 'center', behavior: 'instant' })
     })
   }
-  function setGuest(change: Partial<Guest>) {
-    patch({ guests: guests.map((g, j) => (j === i - 5 ? { ...g, ...change } : g)) })
+  function setGuest(index: number, change: Partial<Guest>) {
+    patch({ guests: guests.map((g, j) => (j === index ? { ...g, ...change } : g)) })
   }
   async function save(cancel = false) {
     if (busy || (!cancel && !accepted) || (siteKey && !captcha)) return
@@ -414,13 +408,13 @@ function Wizard({
               ? 'Warteliste'
               : mode !== 'new'
                 ? 'Meine Anmeldung'
-                : k === 6
+                : i === 6
                   ? 'Verpflegung'
-                  : k === 7
+                  : i === 7
                     ? 'Allergien · Pflichtfeld'
-                    : k === 8
+                    : i === 8
                       ? 'Einwilligung'
-                      : k === 3
+                      : i === 3
                         ? 'Einladung'
                         : i >= 4
                           ? 'Teilnehmende'
@@ -544,23 +538,23 @@ function Wizard({
             method="post"
             onSubmit={(e) => {
               e.preventDefault()
-              if (k === 0 && !/^\S+\s+.+/u.test(name.trim()))
+              if (i === 0 && !/^\S+\s+.+/u.test(name.trim()))
                 return fail('Bitte geben Sie Vor- und Nachnamen ein.')
-              if (k === 1 && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
+              if (i === 1 && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
                 return fail('Bitte prüfen Sie Ihre E-Mail-Adresse.')
-              if (k === 2 && phone && !/^\d{6,15}$/.test(phone.replace(/\D/g, '')))
+              if (i === 2 && phone && !/^\d{6,15}$/.test(phone.replace(/\D/g, '')))
                 return fail('Bitte prüfen Sie Ihre Nummer.')
-              if (k === 3 && !d.source.trim())
+              if (i === 3 && !d.source.trim())
                 return fail('Bitte nennen Sie die einladende Person oder die Quelle.')
-              if (k === 4 && count > limit)
+              if (i === 4 && count > limit)
                 return fail('Für Ihre Gruppe sind leider nicht genügend Plätze frei.')
-              if (k === -1 && (!current.name.trim() || current.age === -1))
+              if (i === 4 && guests.some((g) => !g.name.trim() || g.age === -1))
                 return fail('Bitte prüfen Sie Name und Alter.')
-              if (k < 8) go(i + 1)
+              if (i < 8) go(i + 1)
             }}
           >
             <div key={i}>
-              {k === 0 && (
+              {i === 0 && (
                 <>
                   <p>Wie dürfen wir Sie ansprechen?</p>
                   <p className={styles.note}>
@@ -579,7 +573,7 @@ function Wizard({
                   </label>
                 </>
               )}
-              {k === 1 && (
+              {i === 1 && (
                 <label>
                   E-Mail-Adresse
                   <input
@@ -593,7 +587,7 @@ function Wizard({
                   />
                 </label>
               )}
-              {k === 2 && (
+              {i === 2 && (
                 <>
                   <label>
                     Mobilnummer (optional)
@@ -615,7 +609,7 @@ function Wizard({
                   </label>
                 </>
               )}
-              {k === 3 && (
+              {i === 3 && (
                 <>
                   <p>Gerne können Sie auch angeben, wo Sie von unserem Iftarabend erfahren haben.</p>
                   <label>
@@ -629,7 +623,7 @@ function Wizard({
                   </label>
                 </>
               )}
-              {k === 4 && (
+              {i === 4 && (
                 <>
                   <p>Sie selbst sind bereits mitgezählt.</p>
                   {limit <= 5 && <p className={styles.warn}>Verfügbar für Ihre Gruppe · {limit}</p>}
@@ -674,37 +668,51 @@ function Wizard({
                   </p>
                 </>
               )}
-              {k === -1 && (
-                <>
-                  <label>
-                    {current.age === null ? 'Vor- und Nachname' : 'Vorname des Kindes'}
-                    <input
-                      required
-                      maxLength={80}
-                      value={current.name}
-                      onChange={(e) => setGuest({ name: formatText(e.target, true) })}
-                    />
-                  </label>
-                  {current.age !== null && (
-                    <label>
-                      Alter am Veranstaltungstag
-                      <select
-                        value={current.age}
-                        onChange={(e) => setGuest({ age: Number(e.target.value) })}
-                      >
-                        <option value={-1}>Alter auswählen</option>
-                        {Array.from({ length: 18 }, (_, a) => (
-                          <option key={a} value={a}>
-                            {a ? a + ' Jahre' : 'Unter 1 Jahr'}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
-                  )}
-                </>
-              )}
-              {k === 5 && summary}
-              {k === 6 && (
+              {i === 4 &&
+                guests.map((guest, index) => {
+                  const child = guest.age !== null
+                  const label = child
+                    ? 'Kind ' + (index - adultCount + 1)
+                    : 'Begleitperson ' + (index + 1)
+                  return (
+                    <fieldset key={label} className="mt-5 min-w-0 border-t border-[#bfceca]">
+                      <legend className="pr-3 font-semibold text-[#086c57]">{label}</legend>
+                      <label>
+                        {child ? 'Vorname des Kindes' : 'Vor- und Nachname'}
+                        <input
+                          required
+                          autoComplete="off"
+                          maxLength={80}
+                          value={guest.name}
+                          onChange={(e) => setGuest(index, { name: formatText(e.target, true) })}
+                        />
+                      </label>
+                      {child && (
+                        <label>
+                          Alter am Veranstaltungstag
+                          <select
+                            required
+                            value={guest.age === -1 ? '' : (guest.age ?? '')}
+                            onChange={(e) =>
+                              setGuest(index, {
+                                age: e.target.value === '' ? -1 : Number(e.target.value),
+                              })
+                            }
+                          >
+                            <option value="">Alter auswählen</option>
+                            {Array.from({ length: 18 }, (_, a) => (
+                              <option key={a} value={a}>
+                                {a ? a + ' Jahre' : 'Unter 1 Jahr'}
+                              </option>
+                            ))}
+                          </select>
+                        </label>
+                      )}
+                    </fieldset>
+                  )
+                })}
+              {i === 5 && summary}
+              {i === 6 && (
                 <>
                   {options(d.food, (food) => patch({ food }))}
                   {d.food === 'ja' && (
@@ -714,7 +722,7 @@ function Wizard({
                   )}
                 </>
               )}
-              {k === 7 && (
+              {i === 7 && (
                 <>
                   {options(d.allergy, (allergy) => patch({ allergy, allergens: '', health: false }))}
                   {d.allergy === 'ja' && (
@@ -771,7 +779,7 @@ function Wizard({
                   </a>
                 </>
               )}
-              {k === 8 && (
+              {i === 8 && (
                 <>
                   {siteKey && <IftarCaptcha key={attempt} siteKey={siteKey} onToken={setCaptcha} />}
                   <p>
@@ -816,18 +824,18 @@ function Wizard({
                   disabled={busy}
                   type="button"
                   className={styles.secondary}
-                  onClick={() => (i ? go(k === 5 ? 4 : i - 1) : go(0, 'manage'))}
+                  onClick={() => (i ? go(i - 1) : go(0, 'manage'))}
                 >
-                  {!i ? 'Abbrechen' : k === 5 ? 'Ändern' : 'Zurück'}
+                  {!i ? 'Abbrechen' : i === 5 ? 'Ändern' : 'Zurück'}
                 </button>
               )}
-              {k !== 8 && (
+              {i !== 8 && (
                 <button ref={bindNext} type="submit" disabled={busy}>
                   Weiter
                 </button>
               )}
             </nav>
-            {k === 8 && (
+            {i === 8 && (
               <button type="button" className={styles.secondary} disabled={busy} onClick={() => go(0)}>
                 Angaben ändern
               </button>
