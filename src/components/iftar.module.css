@@ -84,6 +84,9 @@
   padding: 14px 20px;
   cursor: pointer;
 }
+.card button {
+  touch-action: manipulation;
+}
 .card button:hover {
   background: #065544;
 }
@@ -168,9 +171,6 @@
   }
   .card nav button {
     padding: 12px;
-  }
-  .card:focus-within aside {
-    display: none;
   }
   .counter {
     gap: 6px;

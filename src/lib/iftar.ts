@@ -29,7 +29,7 @@ function valid(d: Details, count: number) {
     text(d.address) &&
     text(d.source, 150) &&
     d.source.trim() &&
-    text(d.wish) &&
+    text(d.wish, 1002) &&
     text(d.note) &&
     ['ja', 'nein'].includes(d.food) &&
     ['ja', 'nein'].includes(d.allergy) &&

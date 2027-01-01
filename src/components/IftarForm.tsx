@@ -184,16 +184,15 @@ function Wizard({
     'Wie lautet Ihre Adresse?',
     'Wer hat Sie eingeladen?',
     'Wer begleitet Sie?',
-    ...guests.map((g) =>
+    ...guests.map((g, index) =>
       g.age === null
-        ? 'Wer begleitet Sie?'
+        ? 'Begleitperson ' + (index + 1)
         : 'Kind ' + (guests.filter((x) => x.age !== null).indexOf(g) + 1),
     ),
     'Ist alles richtig?',
     'Gibt es unter den angemeldeten Personen jemanden, der sich vegan ernährt?',
     'Haben Sie oder Ihre Begleitpersonen Lebensmittelallergien oder Unverträglichkeiten?',
-    'Was dürfen wir für Sie berücksichtigen?',
-    'Möchten Sie uns noch etwas mitteilen?',
+    'Haben Sie besondere Wünsche oder möchten Sie uns etwas mitteilen?',
     'Fotos und Videos',
   ]
   const k = i >= 6 + guests.length ? i - guests.length : i < 6 ? i : -1
@@ -204,7 +203,7 @@ function Wizard({
     setMode(m)
     requestAnimationFrame(() => {
       heading.current?.focus({ preventScroll: true })
-      heading.current?.scrollIntoView({ block: 'center' })
+      heading.current?.scrollIntoView({ block: 'center', behavior: 'instant' })
     })
   }
   function setGuest(change: Partial<Guest>) {
@@ -391,7 +390,7 @@ function Wizard({
                   ? 'Verpflegung'
                   : k === 8
                     ? 'Allergien · Pflichtfeld'
-                    : k === 11
+                    : k === 10
                       ? 'Einwilligung'
                       : k === 4
                         ? 'Einladung'
@@ -529,7 +528,7 @@ function Wizard({
                 return fail('Für Ihre Gruppe sind leider nicht genügend Plätze frei.')
               if (k === -1 && (!current.name.trim() || current.age === -1))
                 return fail('Bitte prüfen Sie Name und Alter.')
-              if (k < 11) go(i + 1)
+              if (k < 10) go(i + 1)
             }}
           >
             <div key={i}>
@@ -650,9 +649,7 @@ function Wizard({
               {k === -1 && (
                 <>
                   <label>
-                    {current.age === null
-                      ? 'Vor- und Nachname · Begleitperson ' + (i - 5)
-                      : 'Vorname des Kindes'}
+                    {current.age === null ? 'Vor- und Nachname' : 'Vorname des Kindes'}
                     <input
                       required
                       maxLength={80}
@@ -724,20 +721,17 @@ function Wizard({
                   )}
                 </>
               )}
-              {(k === 9 || k === 10) && (
-                <label>
-                  {k === 9 ? 'Persönliche Wünsche, z. B. Kinderhochstuhl' : 'Ihre Nachricht'} (optional)
-                  <textarea
-                    maxLength={500}
-                    value={k === 9 ? d.wish : d.note}
-                    onChange={(e) =>
-                      patch(k === 9 ? { wish: formatText(e.target) } : { note: formatText(e.target) })
-                    }
-                  />
-                </label>
-              )}
-              {k === 10 && (
+              {k === 9 && (
                 <>
+                  <label>
+                    Wünsche und Mitteilungen (optional)
+                    <textarea
+                      maxLength={1002}
+                      placeholder="Zum Beispiel ein Kinderhochstuhl oder Unterstützung vor Ort"
+                      value={[d.wish, d.note].filter(Boolean).join('\n\n')}
+                      onChange={(e) => patch({ wish: formatText(e.target), note: '' })}
+                    />
+                  </label>
                   <label>
                     <input
                       type="checkbox"
@@ -753,7 +747,7 @@ function Wizard({
                   </a>
                 </>
               )}
-              {k === 11 && (
+              {k === 10 && (
                 <>
                   {siteKey && <IftarCaptcha key={attempt} siteKey={siteKey} onToken={setCaptcha} />}
                   <p>
@@ -785,7 +779,14 @@ function Wizard({
                 </>
               )}
             </div>
-            <nav>
+            <nav
+              onMouseDown={(e) => {
+                // Keep the keyboard and layout stable until the click submits the form.
+                if (e.button === 0 && document.activeElement?.matches('input, textarea')) {
+                  e.preventDefault()
+                }
+              }}
+            >
               {(i > 0 || saved) && (
                 <button
                   disabled={busy}
@@ -796,13 +797,13 @@ function Wizard({
                   {!i ? 'Abbrechen' : k === 6 ? 'Ändern' : 'Zurück'}
                 </button>
               )}
-              {k !== 11 && (
+              {k !== 10 && (
                 <button type="submit" disabled={busy}>
                   Weiter
                 </button>
               )}
             </nav>
-            {k === 11 && (
+            {k === 10 && (
               <button type="button" className={styles.secondary} disabled={busy} onClick={() => go(0)}>
                 Angaben ändern
               </button>
