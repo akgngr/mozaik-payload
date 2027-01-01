@@ -3,6 +3,36 @@ import { useState, useRef, useEffect } from 'react'
 import type { Details, Guest } from '@/lib/iftar'
 import { IftarCaptcha } from './IftarCaptcha'
 import styles from './iftar.module.css'
+// Submit on touch release before the soft keyboard can move the button.
+// Cancel the synthesized click so a tap cannot advance twice.
+function bindNext(button: HTMLButtonElement | null) {
+  if (!button) return
+  let start: Touch | undefined
+  function begin(e: TouchEvent) {
+    start = e.touches.length === 1 ? e.touches[0] : undefined
+  }
+  function finish(e: TouchEvent) {
+    const end = e.changedTouches[0]
+    if (!start || !end || !e.cancelable || e.touches.length || start.identifier !== end.identifier)
+      return
+    if (Math.hypot(end.clientX - start.clientX, end.clientY - start.clientY) > 12) return
+    if (
+      !button ||
+      button.disabled ||
+      !button.contains(document.elementFromPoint(end.clientX, end.clientY))
+    )
+      return
+    e.preventDefault()
+    button.form?.requestSubmit(button)
+  }
+  button.addEventListener('touchstart', begin, { passive: true })
+  button.addEventListener('touchend', finish, { passive: false })
+  return () => {
+    button.removeEventListener('touchstart', begin)
+    button.removeEventListener('touchend', finish)
+  }
+}
+
 function formatText(field: HTMLInputElement | HTMLTextAreaElement, words = false) {
   const value = field.value
   const start = field.selectionStart
@@ -180,8 +210,7 @@ function Wizard({
   const titles = [
     'Herzlich willkommen!',
     'Wie erreichen wir Sie per E-Mail?',
-    'Unter welcher Nummer erreichen wir Sie?',
-    'Wie lautet Ihre Adresse?',
+    'Telefon und Adresse',
     'Wer hat Sie eingeladen?',
     'Wer begleitet Sie?',
     ...guests.map((g, index) =>
@@ -192,11 +221,10 @@ function Wizard({
     'Ist alles richtig?',
     'Gibt es unter den angemeldeten Personen jemanden, der sich vegan ernährt?',
     'Haben Sie oder Ihre Begleitpersonen Lebensmittelallergien oder Unverträglichkeiten?',
-    'Haben Sie besondere Wünsche oder möchten Sie uns etwas mitteilen?',
     'Fotos und Videos',
   ]
-  const k = i >= 6 + guests.length ? i - guests.length : i < 6 ? i : -1
-  const current = guests[i - 6]
+  const k = i >= 5 + guests.length ? i - guests.length : i < 5 ? i : -1
+  const current = guests[i - 5]
   function go(index: number, m = mode) {
     fail('')
     step(index)
@@ -207,7 +235,7 @@ function Wizard({
     })
   }
   function setGuest(change: Partial<Guest>) {
-    patch({ guests: guests.map((g, j) => (j === i - 6 ? { ...g, ...change } : g)) })
+    patch({ guests: guests.map((g, j) => (j === i - 5 ? { ...g, ...change } : g)) })
   }
   async function save(cancel = false) {
     if (busy || (!cancel && !accepted) || (siteKey && !captcha)) return
@@ -259,7 +287,7 @@ function Wizard({
             return
           }
           if (waiting && r.data.remaining >= count) wait(false)
-          go(5)
+          go(4)
           return fail('Die Verfügbarkeit hat sich geändert. Bitte prüfen Sie Ihre Gruppe.')
         }
         return fail(
@@ -386,15 +414,15 @@ function Wizard({
               ? 'Warteliste'
               : mode !== 'new'
                 ? 'Meine Anmeldung'
-                : k === 7
+                : k === 6
                   ? 'Verpflegung'
-                  : k === 8
+                  : k === 7
                     ? 'Allergien · Pflichtfeld'
-                    : k === 10
+                    : k === 8
                       ? 'Einwilligung'
-                      : k === 4
+                      : k === 3
                         ? 'Einladung'
-                        : i >= 5
+                        : i >= 4
                           ? 'Teilnehmende'
                           : 'Persönliche Angaben'}
           </span>
@@ -522,13 +550,13 @@ function Wizard({
                 return fail('Bitte prüfen Sie Ihre E-Mail-Adresse.')
               if (k === 2 && phone && !/^\d{6,15}$/.test(phone.replace(/\D/g, '')))
                 return fail('Bitte prüfen Sie Ihre Nummer.')
-              if (k === 4 && !d.source.trim())
+              if (k === 3 && !d.source.trim())
                 return fail('Bitte nennen Sie die einladende Person oder die Quelle.')
-              if (k === 5 && count > limit)
+              if (k === 4 && count > limit)
                 return fail('Für Ihre Gruppe sind leider nicht genügend Plätze frei.')
               if (k === -1 && (!current.name.trim() || current.age === -1))
                 return fail('Bitte prüfen Sie Name und Alter.')
-              if (k < 10) go(i + 1)
+              if (k < 8) go(i + 1)
             }}
           >
             <div key={i}>
@@ -566,28 +594,28 @@ function Wizard({
                 </label>
               )}
               {k === 2 && (
-                <label>
-                  Mobilnummer (optional)
-                  <input
-                    type="tel"
-                    autoComplete="tel"
-                    maxLength={32}
-                    value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
-                  />
-                </label>
+                <>
+                  <label>
+                    Mobilnummer (optional)
+                    <input
+                      type="tel"
+                      autoComplete="tel"
+                      maxLength={32}
+                      value={phone}
+                      onChange={(e) => setPhone(e.target.value)}
+                    />
+                  </label>
+                  <label>
+                    Straße, Hausnummer, PLZ und Ort (optional)
+                    <input
+                      maxLength={500}
+                      value={d.address}
+                      onChange={(e) => patch({ address: formatText(e.target, true) })}
+                    />
+                  </label>
+                </>
               )}
               {k === 3 && (
-                <label>
-                  Straße, Hausnummer, PLZ und Ort (optional)
-                  <input
-                    maxLength={500}
-                    value={d.address}
-                    onChange={(e) => patch({ address: formatText(e.target, true) })}
-                  />
-                </label>
-              )}
-              {k === 4 && (
                 <>
                   <p>Gerne können Sie auch angeben, wo Sie von unserem Iftarabend erfahren haben.</p>
                   <label>
@@ -601,7 +629,7 @@ function Wizard({
                   </label>
                 </>
               )}
-              {k === 5 && (
+              {k === 4 && (
                 <>
                   <p>Sie selbst sind bereits mitgezählt.</p>
                   {limit <= 5 && <p className={styles.warn}>Verfügbar für Ihre Gruppe · {limit}</p>}
@@ -675,8 +703,8 @@ function Wizard({
                   )}
                 </>
               )}
-              {k === 6 && summary}
-              {k === 7 && (
+              {k === 5 && summary}
+              {k === 6 && (
                 <>
                   {options(d.food, (food) => patch({ food }))}
                   {d.food === 'ja' && (
@@ -686,7 +714,7 @@ function Wizard({
                   )}
                 </>
               )}
-              {k === 8 && (
+              {k === 7 && (
                 <>
                   {options(d.allergy, (allergy) => patch({ allergy, allergens: '', health: false }))}
                   {d.allergy === 'ja' && (
@@ -719,10 +747,6 @@ function Wizard({
                       </label>
                     </>
                   )}
-                </>
-              )}
-              {k === 9 && (
-                <>
                   <label>
                     Wünsche und Mitteilungen (optional)
                     <textarea
@@ -747,7 +771,7 @@ function Wizard({
                   </a>
                 </>
               )}
-              {k === 10 && (
+              {k === 8 && (
                 <>
                   {siteKey && <IftarCaptcha key={attempt} siteKey={siteKey} onToken={setCaptcha} />}
                   <p>
@@ -792,18 +816,18 @@ function Wizard({
                   disabled={busy}
                   type="button"
                   className={styles.secondary}
-                  onClick={() => (i ? go(k === 6 ? 5 : i - 1) : go(0, 'manage'))}
+                  onClick={() => (i ? go(k === 5 ? 4 : i - 1) : go(0, 'manage'))}
                 >
-                  {!i ? 'Abbrechen' : k === 6 ? 'Ändern' : 'Zurück'}
+                  {!i ? 'Abbrechen' : k === 5 ? 'Ändern' : 'Zurück'}
                 </button>
               )}
-              {k !== 10 && (
-                <button type="submit" disabled={busy}>
+              {k !== 8 && (
+                <button ref={bindNext} type="submit" disabled={busy}>
                   Weiter
                 </button>
               )}
             </nav>
-            {k === 10 && (
+            {k === 8 && (
               <button type="button" className={styles.secondary} disabled={busy} onClick={() => go(0)}>
                 Angaben ändern
               </button>
